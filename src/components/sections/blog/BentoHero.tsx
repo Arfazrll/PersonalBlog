@@ -1,7 +1,7 @@
 
 'use client';
 
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useMotionTemplate } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useMotionTemplate } from 'motion/react';
 import { useRef, useState, useEffect } from 'react';
 import {
   TrendUp, ArrowUpRight, Check, CircleNotch, Sparkle, Hash,
