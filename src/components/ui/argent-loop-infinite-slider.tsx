@@ -1,64 +1,37 @@
 import * as React from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
-import { ArrowRight, ChevronDown, Github, ArrowUpRight } from "lucide-react";
+import { motion, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
+import { Github, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { ProjectPlaceholder } from "@/components/projects/ProjectPlaceholder";
 import MagneticEffect from "@/components/ui/MagneticEffect";
+import { portfolioData } from '@/data/portfolio';
 
 interface ProjectData {
   title: string;
-  image: string;
+  image?: string;
   category: string;
-  year: string;
+  techStack: string[];
   description: string;
   slug: string;
 }
 
-const PROJECT_DATA: ProjectData[] = [
-  {
-    title: "Browser Automation Agent",
-    image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2070&auto=format&fit=crop&fm=webp",
-    category: "AI & Automation",
-    year: "2026",
-    description: "AI-driven browser interaction & testing engine.",
-    slug: "browser-automation-agent"
-  },
-  {
-    title: "Swarm AI Blog Writer",
-    image: "/project/swarmaiblogwriter1.webp",
-    category: "AI & Content",
-    year: "2025",
-    description: "Multi-agent orchestration for research-backed content.",
-    slug: "swarm-ai-blog-writer"
-  },
-  {
-    title: "Creative Portfolio Website",
-    image: "/project/creativeportfoliowebsite1.webp",
-    category: "Creative Tech",
-    year: "2025",
-    description: "Immersive 3D portfolio with WebGL shaders.",
-    slug: "creative-portfolio-website"
-  },
-  {
-    title: "SNBTIn Platform",
-    image: "/project/snbtinplatformpersiapansnbt20251.webp",
-    category: "EdTech",
-    year: "2025",
-    description: "Leading e-learning platform for SNBT preparation.",
-    slug: "snbtin-platform"
-  },
-  {
-    title: "Terraflow Platform",
-    image: "/project/terraflowplatform1.webp",
-    category: "IoT & Embedded",
-    year: "2025",
-    description: "Enterprise IoT solution for precision agriculture.",
-    slug: "terraflow-platform"
-  },
-];
+const PROJECT_DATA: ProjectData[] = portfolioData.projects.map(project => ({
+  title: project.title,
+  image: project.image,
+  category: project.category ?? 'Project',
+  techStack: project.techStack,
+  description: project.description,
+  slug: project.slug,
+}));
 
 export function ArgentLoopInfiniteSlider() {
+  const setReturnToJourney = () => {
+    window.history.replaceState(window.history.state, '', '/#professional-journey');
+  };
+
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const [activeProject, setActiveProject] = React.useState(0);
+  const [overviewVisible, setOverviewVisible] = React.useState(false);
   
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -69,23 +42,28 @@ export function ArgentLoopInfiniteSlider() {
 
   const projectArea = 0.85;
   const projectStep = projectArea / PROJECT_DATA.length; 
-  const transWindow = 0.05; 
+  const transWindow = 0.05;
+
+  useMotionValueEvent(smoothProgress, "change", value => {
+    setActiveProject(Math.max(0, Math.min(Math.floor(value / projectStep), PROJECT_DATA.length - 1)));
+    setOverviewVisible(value >= 0.05 && value <= projectArea);
+  });
 
   const scrollMap = [0];
   const yMap = ["0vh"];
-  const internalYMap = ["0px"];
+  const internalYMap = ["0%"];
 
   PROJECT_DATA.forEach((_, i) => {
     if (i === 0) return;
     const boundary = i * projectStep;
     scrollMap.push(boundary - transWindow / 2, boundary + transWindow / 2);
     yMap.push(`-${(i-1)*100}vh`, `-${i*100}vh`);
-    internalYMap.push(`-${(i-1)*250}px`, `-${i*250}px`);
+    internalYMap.push(`-${(i-1)*100}%`, `-${i*100}%`);
   });
 
   scrollMap.push(projectArea, 1);
   yMap.push(`-${(PROJECT_DATA.length-1)*100}vh`, `-${(PROJECT_DATA.length-1)*100}vh`);
-  internalYMap.push(`-${(PROJECT_DATA.length-1)*250}px`, `-${(PROJECT_DATA.length-1)*250}px`);
+  internalYMap.push(`-${(PROJECT_DATA.length-1)*100}%`, `-${(PROJECT_DATA.length-1)*100}%`);
 
   const currentY = useTransform(smoothProgress, scrollMap, yMap);
   const contentInternalY = useTransform(smoothProgress, scrollMap, internalYMap);
@@ -136,79 +114,93 @@ export function ArgentLoopInfiniteSlider() {
             pointer-events: none;
         }
         .minimap-bar-outer {
-            width: 85vw;
-            height: 250px;
-            background: white !important;
-            box-shadow: 0 50px 120px -30px rgba(0,0,0,0.6);
-            display: flex;
-            align-items: center;
+            width: min(88vw, 1320px);
+            height: 440px;
+            border: 1px solid hsl(var(--foreground) / 0.16);
+            border-radius: 28px;
+            background: linear-gradient(135deg, hsl(var(--background) / 0.78), hsl(var(--background) / 0.48));
+            -webkit-backdrop-filter: blur(28px) saturate(145%);
+            backdrop-filter: blur(28px) saturate(145%);
+            box-shadow: 0 30px 90px -25px rgb(0 0 0 / 0.45), inset 0 1px 0 hsl(var(--foreground) / 0.15);
             overflow: hidden;
         }
-        .minimap-content-viewport {
+        .minimap-content-viewport { position: relative; width: 100%; height: 100%; }
+        .project-glass-card {
+            position: absolute;
+            inset-inline: 0;
+            height: 100%;
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: clamp(20px, 3vw, 48px);
+            padding: 28px;
+            color: hsl(var(--foreground));
+        }
+        .project-glass-preview {
             position: relative;
-            width: 100%;
-            height: 100%;
-        }
-        .minimap-img-preview {
-            position: absolute;
-            left: 50%;
-            top: 0;
-            transform: translateX(-50%);
-            width: 440px;
-            height: 100%;
-            overflow: hidden;
-            z-index: 10;
-        }
-        .minimap-img-item {
-            position: absolute;
-            width: 100%;
-            height: 100%;
-            padding: 0.8rem 0;
+            min-width: 0;
+            min-height: 0;
             overflow: hidden;
             display: flex;
             align-items: center;
             justify-content: center;
+            border: 1px solid hsl(var(--foreground) / 0.12);
+            border-radius: 16px;
+            background: hsl(var(--foreground) / 0.04);
+            box-shadow: 0 16px 32px -20px rgb(0 0 0 / 0.5);
         }
-        .minimap-img-item img {
-            display: block;
-            margin: 0;
-            will-change: transform;
-        }
-        .minimap-info-list {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 5;
-        }
-        .minimap-item-info {
-            position: absolute;
-            width: 100%;
-            height: 100%;
+        .project-glass-preview img { width: 100%; height: 100%; object-fit: contain; }
+        .project-glass-content {
+            min-width: 0;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
-            padding: 2.25rem 3.5%;
-            font-family: 'Inter', sans-serif;
-            color: black !important;
-            text-transform: uppercase;
-        }
-        .minimap-item-info-row {
-            display: flex;
-            justify-content: space-between;
+            justify-content: center;
             align-items: flex-start;
-            width: 100%;
+            gap: 16px;
         }
-        .minimap-item-info-row p {
-            margin: 0;
-            font-size: 10px;
-            letter-spacing: 0.2em;
-            font-weight: 800;
+        .project-glass-category { font-size: 14px; line-height: 1.4; color: hsl(var(--foreground) / 0.65); }
+        .project-glass-title {
+            font-size: clamp(26px, 2.7vw, 42px);
+            font-weight: 600;
+            letter-spacing: -0.04em;
+            line-height: 1.08;
+            text-wrap: balance;
         }
-        .minimap-item-info-row:nth-child(2) p { color: #666; font-weight: 700; }
-        .minimap-item-info-row:nth-child(3) p { color: #999; font-weight: 500; font-size: 9.5px; text-transform: lowercase; }
-        
+        .project-glass-description {
+            font-size: 16px;
+            line-height: 1.6;
+            color: hsl(var(--foreground) / 0.78);
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .project-glass-tech { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 14px; color: hsl(var(--foreground) / 0.65); }
+        .project-glass-link {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 44px;
+            padding: 10px 20px;
+            border: 1px solid hsl(var(--foreground) / 0.22);
+            border-radius: 999px;
+            background: hsl(var(--foreground) / 0.08);
+            box-shadow: inset 0 1px 0 hsl(var(--foreground) / 0.12);
+            font-size: 14px;
+            font-weight: 600;
+            transition: background 180ms ease, border-color 180ms ease;
+        }
+        .project-glass-link:hover { background: hsl(var(--foreground) / 0.16); border-color: hsl(var(--foreground) / 0.4); }
+        .project-glass-link:focus-visible { outline: 2px solid hsl(var(--foreground)); outline-offset: 4px; }
+        @media (max-width: 767px) {
+            .minimap-bar-outer { width: calc(100vw - 32px); height: min(640px, 82svh); border-radius: 22px; }
+            .project-glass-card { grid-template-columns: 1fr; grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.5fr); gap: 16px; padding: 18px; }
+            .project-glass-content { gap: 10px; }
+            .project-glass-title { font-size: 25px; }
+            .project-glass-description { line-height: 1.45; }
+            .project-glass-tech { gap: 6px 12px; }
+            .slide-line { width: 72px !important; }
+        }
+
         /* DEFAULT (Light Mode) Base State */
         .custom-btn {
             background: black;
@@ -287,7 +279,7 @@ export function ArgentLoopInfiniteSlider() {
           <motion.div className="project-list" style={{ y: currentY }}>
             {PROJECT_DATA.map((data, i) => (
               <div key={i} className="project" style={{ top: `${i * 100}vh` }}>
-                <motion.img src={data.image} alt={data.title} style={{ y: imageY }} />
+                {data.image && <motion.img src={data.image} alt="" style={{ y: imageY }} />}
               </div>
             ))}
           </motion.div>
@@ -298,53 +290,41 @@ export function ArgentLoopInfiniteSlider() {
             style={{ y: finalContainerY, willChange: "transform" }}
             className="flex flex-col items-center"
           >
-            <motion.div style={{ opacity: mainUIOpacity }} className="minimap-bar-outer">
+            <motion.div style={{ opacity: mainUIOpacity }} className="minimap-bar-outer" inert={!overviewVisible}>
               <div className="minimap-content-viewport">
-                <div className="minimap-img-preview">
-                  <motion.div style={{ y: contentInternalY }} className="w-full h-full relative">
-                    {PROJECT_DATA.map((data, i) => (
-                      <div key={i} className="minimap-img-item" style={{ top: `${i * 250}px` }}>
-                        <img src={data.image} alt={data.title} className="block w-full h-full object-cover" />
+                <motion.div style={{ y: contentInternalY }} className="w-full h-full relative">
+                  {PROJECT_DATA.map((data, i) => (
+                    <article
+                      key={data.slug}
+                      className="project-glass-card"
+                      style={{ top: `${i * 100}%` }}
+                      aria-label={data.title}
+                      aria-hidden={activeProject !== i}
+                      inert={activeProject !== i}
+                    >
+                      <div className="project-glass-preview">
+                        {data.image ? <img src={data.image} alt={`${data.title} screenshot`} /> : <ProjectPlaceholder title={data.title} className="min-h-0" />}
                       </div>
-                    ))}
-                  </motion.div>
-                </div>
-                <div className="minimap-info-list">
-                  <motion.div style={{ y: contentInternalY }} className="w-full h-full relative">
-                    {PROJECT_DATA.map((data, i) => {
-                      const num = (i + 1).toString().padStart(2, "0");
-                      return (
-                        <div key={i} className="minimap-item-info" style={{ top: `${i * 250}px` }}>
-                          <div className="minimap-item-info-row">
-                            <p className="font-medium opacity-100">{num}</p>
-                            <h4 className="text-xl md:text-2xl font-medium tracking-tight uppercase text-right max-w-[45%] leading-tight">
-                              {data.title}
-                            </h4>
-                          </div>
-                          <div className="minimap-item-info-row">
-                            <p className="text-neutral-600 font-medium">{data.category}</p>
-                            <p className="font-medium tabular-nums text-neutral-600">{data.year}</p>
-                          </div>
-                          <div className="minimap-item-info-row">
-                            <p className="lowercase opacity-80 font-medium leading-relaxed max-w-[35%] text-[10px]">
-                              {data.description}
-                            </p>
-                            <Link 
-                                href={`/projects/${data.slug}`} 
-                                className="pointer-events-auto font-medium text-[10px] opacity-60 hover:opacity-100 hover:text-black transition-all duration-300 text-right group/link"
-                            >
-                              <span className="border-b border-black/10 group-hover/link:border-black pb-1">View More</span>
-                            </Link>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </motion.div>
-                </div>
+                      <div className="project-glass-content">
+                        <p className="project-glass-category">{data.category}</p>
+                        <h3 className="project-glass-title">{data.title}</h3>
+                        <p className="project-glass-description">{data.description}</p>
+                        {data.techStack.length > 0 && (
+                          <ul className="project-glass-tech" aria-label="Technologies">
+                            {data.techStack.slice(0, 3).map(tech => <li key={tech}>{tech}</li>)}
+                          </ul>
+                        )}
+                        <Link href={`/projects/${data.slug}`} className="project-glass-link pointer-events-auto" aria-label={`View ${data.title}`}>
+                          View project
+                        </Link>
+                      </div>
+                    </article>
+                  ))}
+                </motion.div>
               </div>
             </motion.div>
 
-            <div className="h-[200px] w-full flex items-center justify-center pt-10">
+            <div className="absolute top-full h-[160px] w-full flex items-center justify-center pt-8">
               <motion.div 
                 style={{ 
                   opacity: buttonOpacity,
@@ -354,7 +334,7 @@ export function ArgentLoopInfiniteSlider() {
                 <div className="flex items-center gap-4 pointer-events-auto">
                   <MagneticEffect>
                     <a 
-                      href="https://github.com/Arfazrll" 
+                      href="https://github.com/spooferkrish"
                       target="_blank" 
                       rel="noopener noreferrer"
                       className="custom-btn-github hover:scale-110 active:scale-95 transition-transform shadow-xl block"
@@ -366,10 +346,10 @@ export function ArgentLoopInfiniteSlider() {
                   
                   <MagneticEffect>
                     <div className="group-projects flex items-center gap-2">
-                      <Link href="/projects" className="custom-btn group-hover:scale-105 active:scale-95 group-hover:shadow-[0_0_30px_rgba(193,228,74,0.3)]">
+                      <Link href="/projects" onNavigate={setReturnToJourney} className="custom-btn group-hover:scale-105 active:scale-95 group-hover:shadow-[0_0_30px_rgba(193,228,74,0.3)]">
                         View More
                       </Link>
-                      <Link href="/projects" className="custom-btn-arrow group-hover:scale-110 active:scale-95 transition-transform shadow-xl">
+                      <Link href="/projects" onNavigate={setReturnToJourney} aria-label="View more projects" className="custom-btn-arrow group-hover:scale-110 active:scale-95 transition-transform shadow-xl">
                         <ArrowUpRight className="w-6 h-6 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
                       </Link>
                     </div>

@@ -20,22 +20,17 @@ const fallbackUrls = [
 
 const iconConfigs = [
   { Icon: FaPython, color: "#3776AB" },
-  { Icon: FaVuejs, color: "#4FC08D" },
-  { Icon: SiVite, color: "#646CFF" },
   { Icon: SiTypescript, color: "#3178C6" },
   { Icon: SiTailwindcss, color: "#06B6D4" },
   { Icon: FaReact, color: "#61DAFB" },
   { Icon: SiNextdotjs, color: "#000000", darkColor: "#ffffff" },
   { Icon: FaNodeJs, color: "#339933" },
-  { Icon: SiFlask, color: "#000000", darkColor: "#ffffff" },
   { Icon: FaGithub, color: "#181717", darkColor: "#ffffff" },
   { Icon: FaDocker, color: "#2496ED" },
   { Icon: FaAws, color: "#FF9900" },
   { Icon: SiJavascript, color: "#F7DF1E" },
   { Icon: SiVercel, color: "#000000", darkColor: "#ffffff" },
   { Icon: FaBrain, color: "#FF69B4" },
-  { Icon: null, img: fallbackUrls[0] },
-  { Icon: null, img: fallbackUrls[1] },
 ];
 
 export default function FeatureSection() {
@@ -118,19 +113,10 @@ export default function FeatureSection() {
                           <div 
                             className={`bg-white dark:bg-gray-900 rounded-full p-2.5 md:p-3 shadow-md flex items-center justify-center border border-gray-100 dark:border-white/10 orbit-icon-${orbitIdx}`}
                           >
-                            {cfg.Icon ? (
-                              <cfg.Icon 
-                                className="w-5 h-5 md:w-7 md:h-7" 
-                                style={{ color: cfg.darkColor ? "inherit" : cfg.color }} 
-                              />
-                            ) : (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={cfg.img}
-                                alt="icon"
-                                className="w-5 h-5 md:w-7 md:h-7 object-cover rounded-full"
-                              />
-                            )}
+                            <cfg.Icon
+                              className="w-5 h-5 md:w-7 md:h-7"
+                              style={{ color: cfg.darkColor ? "inherit" : cfg.color }}
+                            />
                           </div>
                         </div>
                       );

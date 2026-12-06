@@ -49,20 +49,30 @@ export const HeroParallax = ({
     <div
       ref={ref}
       className={cn(
-        "pt-10 pb-20 sm:pb-40 overflow-hidden antialiased relative flex flex-col self-auto",
+        "min-h-[100svh] pt-10 pb-20 sm:pb-40 overflow-hidden antialiased relative flex flex-col self-auto",
         isLowPowerMode
-          ? "h-[100vh] sm:h-[120vh]"
-          : "h-[180vh] sm:h-[200vh] lg:h-[250vh] [perspective:2000px] [transform-style:preserve-3d]"
+          ? "md:h-[120vh]"
+          : "md:h-[200vh] lg:h-[250vh] md:[perspective:2000px] md:[transform-style:preserve-3d]"
       )}
     >
       <Header />
+      <div className="md:hidden mt-12 grid grid-cols-2 gap-3 px-4">
+        {products.slice(0, 2).map(product => (
+          <a key={product.title} href={product.link} className="min-w-0" target="_blank" rel="noopener noreferrer">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
+              <Image src={product.thumbnail} alt="" fill className="object-cover object-left-top" sizes="50vw" />
+            </div>
+            <span className="mt-2 block text-sm font-medium leading-tight">{product.title}</span>
+          </a>
+        ))}
+      </div>
       <motion.div
         style={{
           translateY,
           opacity,
           backfaceVisibility: 'hidden',
         }}
-        className=""
+        className="hidden md:block"
       >
         <motion.div className={cn("flex flex-row-reverse space-x-reverse space-x-20 mb-20", isLowPowerMode && "mb-10 space-x-10")}>
           {firstRow.map((product) => (
@@ -94,8 +104,8 @@ import { Mouse } from "lucide-react";
 export const Header = () => {
   const t = useTranslations('projectHeader');
   return (
-    <div className="max-w-7xl relative mx-auto pt-32 md:pt-48 px-4 w-full left-0 top-0">
-      <h1 className="text-2xl md:text-7xl font-bold dark:text-white">
+    <div className="max-w-7xl relative mx-auto pt-28 md:pt-48 px-4 w-full left-0 top-0">
+      <h1 className="text-4xl md:text-7xl font-bold dark:text-white">
         {t('title')}
       </h1>
       <p
@@ -105,7 +115,7 @@ export const Header = () => {
 
       {/* Scroll Indicator */}
       <motion.div
-        className="absolute left-4 md:left-4 -bottom-32 md:-bottom-48 flex flex-col items-center gap-2"
+        className="absolute left-4 -bottom-48 hidden md:flex flex-col items-center gap-2"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 1.2, duration: 1 }}

@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useMotionValue, useSpring, useTransform, useMo
 import { gsap } from 'gsap';
 import { useLenis } from 'lenis/react';
 import { useTranslations } from 'next-intl';
-import { Search, X, Layers, ArrowRight, ArrowUpRight, Sparkles, Code2, Zap, Brain, Cpu, Wifi, Blocks, Globe, Database, LayoutGrid, List } from 'lucide-react';
+import { Search, X, Layers, ArrowLeft, ArrowRight, ArrowUpRight, Sparkles, Code2, Zap, Brain, Cpu, Wifi, Blocks, Globe, Database, LayoutGrid, List } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { portfolioData } from '@/data/portfolio';
 import { Project } from '@/types';
@@ -18,10 +18,9 @@ import { ProjectContact } from '@/components/sections/ProjectContact';
 import { ProjectStats } from '@/components/sections/ProjectStats';
 
 import { usePerformance } from '@/hooks/usePerformance';
-import { ProjectPlaceholder, getPlaceholderImageUrl } from '@/components/projects/ProjectPlaceholder';
+import { ProjectPlaceholder } from '@/components/projects/ProjectPlaceholder';
 import { DeferredMount } from '@/components/ui/DeferredMount';
 
-import { getProjectImages } from '@/app/actions/getProjectImages';
 
 type FilterType = 'all' | 'ongoing' | 'completed';
 
@@ -972,23 +971,10 @@ export default function ProjectsPage() {
     const pathname = usePathname();
 
     const products = useMemo(() => {
-        const techImages = [
-            "/project/parallax/image1.webp",
-            "/project/parallax/image2.webp",
-            "/project/parallax/image3.webp",
-            "/project/parallax/image4.webp",
-            "/project/parallax/image5.webp",
-            "/project/parallax/image6.webp",
-            "/project/parallax/image7.webp",
-            "/project/parallax/image8.webp",
-            "/project/parallax/image9.webp",
-            "/project/parallax/image10.webp",
-        ];
-
-        const baseProducts = portfolioData.projects.map((p, i) => ({
+        const baseProducts = portfolioData.projects.map(p => ({
             title: p.title,
             link: p.repoUrl || p.demoUrl || '#',
-            thumbnail: techImages[i % techImages.length]
+            thumbnail: p.image || '/krishanth/projects/bright-data-cli.svg',
         }));
         return [...baseProducts, ...baseProducts, ...baseProducts].slice(0, 10);
     }, []);
@@ -1020,49 +1006,18 @@ export default function ProjectsPage() {
 
     const categories = [
         { id: 'All', label: 'All Realms', icon: Globe },
-        { id: 'AI & Machine Learning', label: 'Artificial Intelligence', icon: Brain },
-        { id: 'Software Engineering', label: 'Software Architecture', icon: Database },
-        { id: 'More', label: 'More', icon: Layers },
+        { id: 'AI & Intelligent Systems', label: 'AI & Intelligent Systems', icon: Brain },
+        { id: 'Software & Developer Tools', label: 'Software & Developer Tools', icon: Database },
     ];
 
-    const [projects, setProjects] = useState(portfolioData.projects);
-
-    useEffect(() => {
-        const loadImages = async () => {
-            const updatedProjects = await Promise.all(
-                portfolioData.projects.map(async (project) => {
-                    // Try to find dynamic images
-                    try {
-                        const images = await getProjectImages(project.slug, project.title);
-                        if (images.length > 0) {
-                            return { ...project, image: images[0] }; // Use first image as cover
-                        }
-                    } catch (e) {
-                        console.error("Failed to load images for", project.title, e);
-                    }
-
-                    // Preload the placeholder image if no dynamic image is found
-                    const img = new Image();
-                    img.src = getPlaceholderImageUrl(project.title);
-
-                    return project;
-                })
-            );
-            setProjects(updatedProjects);
-        };
-        loadImages();
-    }, []);
+    const projects = portfolioData.projects;
 
     const filteredProjects = useMemo(() => {
         let currentProjects = [...projects];
 
         // Category Filter
         if (selectedCategory !== 'All') {
-            if (selectedCategory === 'More') {
-                currentProjects = currentProjects.filter(p => p.category && ['IoT & Embedded', 'Blockchain', 'Creative Tech'].includes(p.category));
-            } else {
-                currentProjects = currentProjects.filter(p => p.category === selectedCategory);
-            }
+            currentProjects = currentProjects.filter(p => p.category === selectedCategory);
         }
 
         // Search Filter
@@ -1133,6 +1088,14 @@ export default function ProjectsPage() {
 
     return (
         <div className="min-h-screen bg-background relative overflow-hidden" style={{ position: 'relative' }}>
+            <button
+                type="button"
+                onClick={() => window.history.length > 1 ? router.back() : router.push('/')}
+                className="fixed left-4 top-28 z-50 inline-flex min-h-11 items-center gap-2 rounded-full bg-background/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background md:left-8"
+            >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                Back
+            </button>
             <DeferredMount>
                 <HeroParallax products={products} isLowPowerMode={isLowPowerMode} />
 

@@ -1,58 +1,30 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, JetBrains_Mono, Playfair_Display, Alex_Brush } from 'next/font/google';
 import { getMessages, getLocale } from 'next-intl/server';
 import { ThemeProvider, I18nProvider, SmoothScrollProvider } from '@/providers';
 
 import '@/styles/globals.css';
-
-const inter = Inter({
-    subsets: ['latin'],
-    variable: '--font-inter',
-    display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-    subsets: ['latin'],
-    variable: '--font-jetbrains',
-    display: 'swap',
-});
-
-const playfair = Playfair_Display({
-    subsets: ['latin'],
-    variable: '--font-playfair',
-    display: 'swap',
-});
-
-const signature = Alex_Brush({
-    weight: '400',
-    subsets: ['latin'],
-    variable: '--font-signature',
-    display: 'swap',
-});
+import { portfolioData } from '@/data/portfolio';
 
 export const metadata: Metadata = {
     title: {
-        default: 'Arfazrll | AI & Software Engineer',
+        default: 'Krishanth Christopher | AI Engineer & Full-Stack Developer',
         template: '%s | Portfolio',
     },
-    description: 'A passionate developer building digital experiences that inspire. Explore my projects, skills, and professional journey.',
-    keywords: ['developer', 'portfolio', 'web development', 'full stack', 'react', 'nextjs'],
-    authors: [{ name: 'Your Name' }],
-    creator: 'Your Name',
-    metadataBase: new URL('https://your-domain.com'),
+    description: portfolioData.personal.bio,
+    keywords: ['Krishanth Christopher', 'AI engineer', 'RAG', 'full-stack developer', 'Sri Lanka'],
+    authors: [{ name: portfolioData.personal.name }],
+    creator: portfolioData.personal.name,
     openGraph: {
         type: 'website',
         locale: 'en_US',
-        url: 'https://your-domain.com',
-        title: 'Arfazrll | AI & Software Engineer',
-        description: 'A passionate developer building digital experiences that inspire.',
-        siteName: 'Portfolio',
+        title: 'Krishanth Christopher | AI Engineer & Full-Stack Developer',
+        description: portfolioData.personal.bio,
+        siteName: 'Krishanth Christopher',
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'Arfazrll | AI & Software Engineer',
-        description: 'A passionate developer building digital experiences that inspire.',
-        creator: '@yourusername',
+        title: 'Krishanth Christopher | AI Engineer & Full-Stack Developer',
+        description: portfolioData.personal.bio,
     },
     robots: {
         index: true,
@@ -67,8 +39,7 @@ export const metadata: Metadata = {
     },
     icons: {
         icon: [
-            { url: '/Arfazrll_light.svg', media: '(prefers-color-scheme: light)' },
-            { url: '/Arfazrll_dark.svg', media: '(prefers-color-scheme: dark)' },
+            { url: '/favicon.svg' },
         ],
     },
 };
@@ -98,7 +69,8 @@ export default async function RootLayout({
 
     return (
         <html lang={locale} data-scroll-behavior="smooth" suppressHydrationWarning>
-            <body className={`${inter.variable} ${jetbrainsMono.variable} ${playfair.variable} ${signature.variable} font-sans relative`}>
+            {/* Grammarly may add body attributes before hydration. */}
+            <body className="font-sans relative" suppressHydrationWarning>
                 <ThemeProvider>
                     <I18nProvider locale={locale} messages={messages}>
                         <SmoothScrollProvider>

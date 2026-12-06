@@ -169,6 +169,7 @@ function ContactForm() {
                 <p className="text-lg text-muted-foreground mt-4 font-light max-w-md">
                     {t('hero.subtitle')}
                 </p>
+                <a href={`mailto:${portfolioData.personal.email}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4 hover:text-foreground">Email {portfolioData.personal.email} <ArrowUpRight className="h-4 w-4" /></a>
             </div>
 
             <form onSubmit={handleSubmit} className="w-full relative z-10">
@@ -202,6 +203,7 @@ function ContactForm() {
                         }
                     </div>
                 </motion.button>
+                {status === 'error' && <p role="alert" className="mt-4 text-sm text-red-500">The form could not send your message. Please use the email link above.</p>}
             </form>
         </div>
     );
@@ -306,15 +308,15 @@ export default function ContactPage() {
         const link = portfolioData.personal.socialLinks.find(l => l.platform.toLowerCase() === platform);
         return {
             name: (link?.platform || platform).charAt(0).toUpperCase() + (link?.platform || platform).slice(1),
-            username: link?.username || '@user',
+            username: link?.username || '',
             body: socialDescriptions[link?.platform || platform] || "Connect",
             image: socialIconsMap[platform.toLowerCase()] || ArrowUpRight,
-            url: link?.url || '#'
+            url: link?.url || `mailto:${portfolioData.personal.email}`
         };
     };
 
-    const row1Real = ['linkedin', 'github', 'instagram'].map(getSocialItem);
-    const row2Real = ['twitter', 'discord', 'spotify'].map(getSocialItem);
+    const row1Real = ['linkedin', 'github', 'email'].map(getSocialItem);
+    const row2Real = ['email', 'github', 'linkedin'].map(getSocialItem);
 
     const containerRef = useRef<HTMLDivElement>(null);
     const { scrollYProgress } = useScroll({

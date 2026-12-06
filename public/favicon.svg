@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="8" fill="#3b82f6"/>
-  <text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="white" font-family="sans-serif" font-weight="bold" font-size="20">S</text>
+  <rect width="32" height="32" rx="8" fill="#0b111b"/>
+  <text x="50%" y="50%" text-anchor="middle" dy=".3em" fill="#22d3ee" font-family="sans-serif" font-weight="bold" font-size="14">KC</text>
 </svg>

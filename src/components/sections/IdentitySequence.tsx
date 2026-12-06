@@ -12,6 +12,12 @@ import { cn } from "@/lib/utils";
 import { ArrowUpRight } from "lucide-react";
 import MagneticEffect from "@/components/ui/MagneticEffect";
 
+const groupPhotos = [
+    { src: '/krishanth/groups/sliit-colleagues.jpg', alt: 'Four colleagues at SLIIT' },
+    { src: '/krishanth/groups/campus-friends.jpg', alt: 'Five friends together on campus' },
+    { src: '/krishanth/groups/sliit-classmates.jpg', alt: 'Four classmates at SLIIT' },
+];
+
 const BlurInUpText = ({ text, animate }: { text: string; animate: boolean }) => {
     const words = text.split(" ");
     return (
@@ -55,7 +61,6 @@ interface IdentitySequenceProps {
 
 export const IdentitySequence = ({ scrollYProgress, isVisible }: IdentitySequenceProps) => {
     const t = useTranslations("about");
-    const [isHovered, setIsHovered] = React.useState(false);
     const [isTextAnimated, setIsTextAnimated] = React.useState(false);
 
     // Map the parent's scroll progress (0.4 to 0.85) to local progress (0 to 1).
@@ -69,12 +74,10 @@ export const IdentitySequence = ({ scrollYProgress, isVisible }: IdentitySequenc
 
     // 2. Internal Content Scroll
     const contentY = useTransform(localProgress, [0.35, 1], ["0%", "-70%"], { ease: easeInOut });
-    const imageParallaxY = useTransform(localProgress, [0.35, 1], ["-10%", "10%"], { ease: easeInOut });
 
     // 3. Elements specific animations
     const phase0Opacity = useTransform(localProgress, [0, 0.15], [1, 0]);
     const cardContentOpacity = useTransform(localProgress, [0.1, 0.3], [0, 1]);
-    const photoScale = useTransform(localProgress, [0.3, 0.8], [1.15, 1], { ease: easeInOut });
     const textOpacity = useTransform(localProgress, [0.85, 1], [0, 1]);
 
     useMotionValueEvent(localProgress, "change", (latest) => {
@@ -202,45 +205,29 @@ export const IdentitySequence = ({ scrollYProgress, isVisible }: IdentitySequenc
                         </motion.div>
                     </div>
 
-                    {/* Phase 2: The Large Portrait (The "Explore" area) */}
+                    {/* Phase 2: Group photos */}
                     <div className="relative w-full h-[100vh] flex flex-col items-center flex-shrink-0 px-4 md:px-10 lg:px-20">
                         {/* Sizing wrapper - not clipped */}
                         <div
-                            onMouseEnter={() => setIsHovered(true)}
-                            onMouseLeave={() => setIsHovered(false)}
-                            className="relative w-full h-full max-w-[1500px] group/photo cursor-pointer"
+                            className="relative w-full h-full max-w-[1500px]"
                         >
-                            {/* Image area - THIS is what clips. Vault frame is OUTSIDE this. */}
-                            <div className="absolute inset-0 overflow-hidden">
-                                <motion.div
-                                    style={{
-                                        scale: photoScale,
-                                    }}
-                                    animate={{
-                                        filter: isHovered ? "grayscale(0%) contrast(1)" : "grayscale(100%) contrast(1.1)",
-                                    }}
-                                    transition={{ duration: 0.8, ease: "easeOut" }}
-                                    className="relative w-full h-full"
-                                >
-                                    <div className="absolute inset-0">
-                                        {/* Parallax wrapper */}
-                                        <div className="absolute w-[calc(100%+100px)] h-[130vh] -top-[15vh] -left-[50px]">
-                                            <motion.div 
-                                                className="relative h-full w-full" 
-                                                style={{ y: imageParallaxY }}
-                                            >
-                                                <Image
-                                                    src={portfolioData.personal.avatar}
-                                                    alt="Profile"
-                                                    fill
-                                                    className="object-cover object-bottom grayscale-0"
-                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 100vw, 100vw"
-                                                    priority
-                                                />
-                                            </motion.div>
-                                        </div>
+                            <div
+                                role="region"
+                                aria-label="Group photos"
+                                tabIndex={0}
+                                className="absolute inset-x-0 top-[52px] bottom-[52px] grid grid-flow-col auto-cols-[85%] gap-4 overflow-x-auto snap-x snap-mandatory focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground md:grid-flow-row md:auto-cols-auto md:grid-cols-3"
+                            >
+                                {groupPhotos.map(photo => (
+                                    <div key={photo.src} className="relative min-h-0 min-w-0 snap-center">
+                                        <Image
+                                            src={photo.src}
+                                            alt={photo.alt}
+                                            fill
+                                            className="object-contain"
+                                            sizes="(max-width: 767px) 85vw, 33vw"
+                                        />
                                     </div>
-                                </motion.div>
+                                ))}
                             </div>
 
                             {/* Vault frame - OUTSIDE overflow-hidden, extends 1px beyond clip edge to cover it */}
@@ -272,7 +259,7 @@ export const IdentitySequence = ({ scrollYProgress, isVisible }: IdentitySequenc
 
                             {/* Paragraph Right */}
                             <div className="md:col-span-5 pt-1">
-                                <p className="text-[13px] md:text-[15px] text-zinc-500 dark:text-zinc-400 leading-relaxed font-normal">
+                                <p className="text-base md:text-lg text-zinc-500 dark:text-zinc-400 leading-relaxed font-normal">
                                     <BlurInUpText 
                                         text={`${t("profile.narrative")} ${t("profile.narrative2")}`} 
                                         animate={isTextAnimated} 

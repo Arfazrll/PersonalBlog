@@ -25,7 +25,6 @@ extend({ MeshLineGeometry, MeshLineMaterial });
 // Preload assets for faster startup
 useGLTF.preload('/lanyard/card.glb');
 useTexture.preload('/lanyard/lanyard.webp');
-useTexture.preload('/lanyard/desain-kartu.webp');
 
 interface LanyardProps {
     position?: [number, number, number];
@@ -172,14 +171,72 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false, isDark = false }:
 
     const { nodes, materials } = useGLTF('/lanyard/card.glb') as any;
     const texture = useTexture('/lanyard/lanyard.webp');
-    const customCardTexture = useTexture('/lanyard/desain-kartu.webp');
+    const [cardTexture, setCardTexture] = useState<THREE.CanvasTexture | null>(null);
 
-    // The GLTF model requires flipY to be false for its UV mapping
-    customCardTexture.flipY = false;
-
-    // Use the custom card texture directly without color inversion,
-    // so user photos don't look like negative films in light mode.
-    const cardTexture = customCardTexture;
+    useEffect(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 750;
+        canvas.height = 844;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        let active = true;
+        const portrait = new window.Image();
+        const paint = () => {
+            ctx.fillStyle = '#080b13';
+            ctx.fillRect(0, 0, 750, 844);
+            ctx.fillStyle = '#22d3ee';
+            ctx.fillRect(0, 0, 375, 12);
+            ctx.fillRect(375, 0, 375, 12);
+            if (portrait.complete && portrait.naturalWidth) {
+                const scale = Math.max(375 / portrait.naturalWidth, 585 / portrait.naturalHeight);
+                const width = portrait.naturalWidth * scale;
+                const height = portrait.naturalHeight * scale;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, 20, 375, 585);
+                ctx.clip();
+                ctx.drawImage(portrait, (375 - width) / 2, 20 + (585 - height) / 2, width, height);
+                ctx.restore();
+            }
+            ctx.fillStyle = '#080b13';
+            ctx.fillRect(0, 610, 375, 234);
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 16px Arial';
+            ctx.fillText('AI ENGINEER  /  FULL-STACK DEVELOPER', 20, 650, 335);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 33px Arial';
+            ctx.fillText('KRISHANTH', 20, 715);
+            ctx.fillText('CHRISTOPHER', 20, 755);
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '16px Arial';
+            ctx.fillText('MALABE, SRI LANKA', 20, 810);
+            ctx.fillStyle = '#22d3ee';
+            ctx.font = 'bold 110px Arial';
+            ctx.fillText('KC', 460, 300);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 25px Arial';
+            ctx.fillText('KRISHANTH', 415, 380);
+            ctx.fillText('CHRISTOPHER', 415, 420);
+            ctx.fillStyle = '#9ca3af';
+            ctx.font = '16px Arial';
+            ctx.fillText('AI ENGINEERING', 415, 475);
+            ctx.fillText('FULL-STACK DEVELOPMENT', 415, 505);
+            ctx.fillStyle = '#22d3ee';
+            ctx.fillRect(415, 745, 290, 3);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '15px Arial';
+            ctx.fillText('github.com/spooferkrish', 415, 780);
+            const next = new THREE.CanvasTexture(canvas);
+            next.anisotropy = 16;
+            next.flipY = false;
+            next.colorSpace = THREE.SRGBColorSpace;
+            setCardTexture(previous => { previous?.dispose(); return next; });
+        };
+        portrait.onload = () => { if (active) paint(); };
+        portrait.src = portfolioData.personal.avatar;
+        paint();
+        return () => { active = false; portrait.onload = null; };
+    }, []);
 
     // Use the original lanyard texture directly for light mode (black)
     // For dark mode, convert the black background to dark grey (#333333)
@@ -318,7 +375,6 @@ function Band({ maxSpeed = 50, minSpeed = 0, isMobile = false, isDark = false }:
                         <mesh geometry={nodes.card.geometry}>
                             <meshBasicMaterial
                                 map={cardTexture}
-                                map-anisotropy={16}
                                 color="#ffffff"
                                 toneMapped={false}
                             />

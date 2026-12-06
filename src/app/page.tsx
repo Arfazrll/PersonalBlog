@@ -1,40 +1,22 @@
 'use client';
 
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { motion, useScroll, useTransform, AnimatePresence, useSpring, useMotionValue, useMotionTemplate } from 'framer-motion';
-import { useTranslations } from 'next-intl';
-import Link from 'next/link';
+import { motion } from 'framer-motion';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useIsMobile } from "@/hooks/useIsMobile";
-
-import { Sparkles, Mail, ArrowRight, ArrowDown } from 'lucide-react';
-import { LoadingScreen } from '@/components/layout';
-import { TextPressure } from '@/components/ui/TextPressure';
-import { portfolioData } from '@/data/portfolio';
-import { cn } from "@/lib/utils";
-import { SocialCorner } from '@/components/layout/SocialCorner';
+import { LoadingScreen } from '@/components/layout/LoadingScreen';
 import { DeferredMount } from '@/components/ui/DeferredMount';
+import ExpertiseSection from '@/components/sections/ExpertiseSection';
+import { HeroVisual } from '@/components/sections/HeroVisual';
+import CTASection from '@/components/sections/CTASection';
 
 if (typeof window !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
 }
 
-const Hyperspeed = dynamic(() => import('@/components/ui/Hyperspeed'), { ssr: false });
-const { hyperspeedPresets } = require('@/components/ui/Hyperspeed');
-
-const Scene3D = dynamic(() => import('@/components/three/Scene3D').then(mod => ({ default: mod.Scene3D })), {
-    ssr: false,
-    loading: () => null
-});
-
-import AboutSection from "@/components/sections/AboutSection";
-import ExpertiseSection from "@/components/sections/ExpertiseSection";
-import { HeroVisual } from "@/components/sections/HeroVisual";
-import StatsSection from "@/components/sections/StatsSection";
-import CTASection from "@/components/sections/CTASection";
-import { usePreloadState } from "@/components/ui/arc-preloader-hero";
+const AboutSection = dynamic(() => import('@/components/sections/AboutSection'));
+const StatsSection = dynamic(() => import('@/components/sections/StatsSection'));
 
 
 // ─── Helpers (Keeping Original Design) ───────────────────────────────────────
@@ -66,7 +48,6 @@ const MetricCTAHijack = () => {
 // ─── Main Page ───────────────────────────────────────────────────────────────
 
 export default function HomePage() {
-    const { phase } = usePreloadState();
     const [isLoading, setIsLoading] = useState(true);
     const [isInitialLoadingExit, setIsInitialLoadingExit] = useState(false);
     const [skipAnimation, setSkipAnimation] = useState(false);
@@ -95,7 +76,27 @@ export default function HomePage() {
 
     // Animasikan konten saat LoadingScreen selesai (visit pertama) 
     // ATAU saat arc preloader mulai naik/selesai (visit kedua dst)
-    const isReadyToAnimate = isLoading ? isInitialLoadingExit : (phase === "reveal" || phase === "done");
+    const isReadyToAnimate = isInitialLoadingExit || !isLoading;
+
+    useEffect(() => {
+        const hash = window.location.hash.slice(1);
+        if (isLoading || !hash) return;
+        let frame: number | undefined;
+        const scrollToTarget = () => {
+            const target = document.getElementById(hash);
+            if (!target) return;
+            frame = requestAnimationFrame(() => target.scrollIntoView({ behavior: 'instant' }));
+            observer.disconnect();
+        };
+        // The About chunk can arrive after the page transition finishes.
+        const observer = new MutationObserver(scrollToTarget);
+        observer.observe(document.body, { childList: true, subtree: true });
+        scrollToTarget();
+        return () => {
+            observer.disconnect();
+            if (frame !== undefined) cancelAnimationFrame(frame);
+        };
+    }, [isLoading]);
 
     useEffect(() => {
         if (isReadyToAnimate) {
@@ -108,7 +109,9 @@ export default function HomePage() {
 
     const handleLoadingComplete = () => {
         setIsLoading(false);
-        window.scrollTo({ top: 0, behavior: 'instant' });
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target) target.scrollIntoView({ behavior: 'instant' });
+        else window.scrollTo({ top: 0, behavior: 'instant' });
         sessionStorage.setItem('portfolioLoaded', 'true');
         setTimeout(() => { ScrollTrigger.refresh(); }, 100);
     };
@@ -119,24 +122,25 @@ export default function HomePage() {
 
     return (
         <>
-            {isLoading && <LoadingScreen onComplete={handleLoadingComplete} onExitStart={handleExitStart} duration={2500} />}
+            {isLoading && <LoadingScreen onComplete={handleLoadingComplete} onExitStart={handleExitStart} duration={800} />}
             <motion.main
                 initial={skipAnimation ? false : { opacity: 0, y: 40 }}
                 animate={skipAnimation ? { opacity: 1, y: 0 } : (isReadyToAnimate ? { opacity: 1, y: 0 } : { opacity: 0, y: 40 })}
                 transition={{
-                    duration: skipAnimation ? 0 : 1.4,
+                    duration: skipAnimation ? 0 : 0.45,
                     ease: skipAnimation ? "linear" : [0.16, 1, 0.3, 1], // Expo out for snappy yet smooth feel
-                    opacity: { duration: skipAnimation ? 0 : 0.8 }
+                    opacity: { duration: skipAnimation ? 0 : 0.35 }
                 }}
                 className="relative overflow-x-clip will-change-transform will-change-opacity"
             >
-                <HeroVisual isExiting={isReadyToAnimate} />
+                <HeroVisual />
 
                 <DeferredMount>
+                  {isReadyToAnimate && <>
                     <ExpertiseSection />
                     <AboutSection />
                     <MetricCTAHijack />
-                    <SocialCorner className="fixed bottom-12 right-12 z-[30]" />
+                  </>}
                 </DeferredMount>
             </motion.main>
         </>

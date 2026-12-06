@@ -21,27 +21,19 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
     const [currentIndex, setCurrentIndex] = useState(0);
     const [direction, setDirection] = useState(0);
 
-    const blogs = portfolioData.blogs.slice(0, 6);
+    const blogs = portfolioData.projects.slice(0, 6).map(project => ({
+        id: project.id,
+        slug: project.slug,
+        title: project.title,
+        excerpt: project.description,
+        category: project.category === 'AI & Intelligent Systems' ? 'applied-ai' : 'software-development',
+    }));
     const visibleCount = 3;
 
     useEffect(() => {
-        const galleryImages = [
-            { src: '/gallery/Foto Utama.webp', alt: 'Foto Utama' },
-            { src: '/gallery/FotoSC1.webp', alt: 'Foto SC1' },
-            { src: '/gallery/FotoSC2.webp', alt: 'Foto SC2' },
-            { src: '/gallery/FotoSC3.webp', alt: 'Foto SC3' },
-            { src: '/gallery/FotoSC4.webp', alt: 'Foto SC4' },
-            { src: '/gallery/FotoSC5.webp', alt: 'Foto SC5' },
-            { src: '/gallery/academicaffairsdivision1.webp', alt: 'Academic Affairs' },
-            { src: '/gallery/computernetworkpracticumassistant2.webp', alt: 'Computer Network' },
-            { src: '/gallery/dataentryassistant1.webp', alt: 'Data Entry' },
-            { src: '/gallery/delegateaiesecfutureleaders20241.webp', alt: 'AIESEC' },
-            { src: '/gallery/environmentalhygieneteam1.webp', alt: 'Hygiene Team 1' },
-            { src: '/gallery/environmentalhygieneteam2.webp', alt: 'Hygiene Team 2' },
-            { src: '/gallery/logisticsoperatorcampusexpo20242.webp', alt: 'Logistics' },
-            { src: '/gallery/researchassistant1.webp', alt: 'Research Assistant 1' },
-            { src: '/gallery/researchassistant2.webp', alt: 'Research Assistant 2' },
-        ];
+        const galleryImages = portfolioData.projects.flatMap(project =>
+            (project.galleryImages ?? []).map(src => ({ src, alt: project.title }))
+        );
         // Shuffle images randomly
         const shuffledImages = [...galleryImages].sort(() => 0.5 - Math.random());
         setImages(shuffledImages);
@@ -85,7 +77,7 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
                             viewport={{ once: true }}
                             className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-tight"
                         >
-                            Journal & Insights
+                            Selected Work
                         </motion.h2>
                         <motion.p
                             initial={{ opacity: 0 }}
@@ -94,7 +86,7 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
                             transition={{ delay: 0.2 }}
                             className="text-muted-foreground/80 text-lg md:text-xl font-medium max-w-2xl mx-auto"
                         >
-                            A curated collection of technical articles, engineering blueprints, and reflections on building intelligent systems.
+                            Screenshots from my AI and full-stack projects, from knowledge assistants to campus software.
                         </motion.p>
                     </div>
 
@@ -119,11 +111,11 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
                     <div className="flex items-center justify-between border-b border-border/50 pb-8">
                         <div className="space-y-1">
                             <h3 className="text-2xl font-bold text-foreground flex items-center gap-3">
-                                Latest Stories
+                                Selected Projects
                             </h3>
-                            <p className="text-muted-foreground/60 font-medium uppercase tracking-widest text-xs">Articles • Insights • Technical Deep Dives</p>
+                            <p className="text-muted-foreground/60 font-medium uppercase tracking-widest text-xs">AI • Full-Stack • Developer Tools</p>
                         </div>
-                        <Link href="/blog" className="hidden md:flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/40 hover:text-foreground transition-colors group">
+                        <Link href="/projects" className="hidden md:flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/40 hover:text-foreground transition-colors group">
                             Browse Full Archive
                             <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1" />
                         </Link>
@@ -182,7 +174,7 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
                                             }}
                                             className="group relative w-[200px] md:w-[260px] flex-shrink-0"
                                         >
-                                            <Link href={`/blog/${blog.slug}`} className="block relative z-10 group/book">
+                                            <Link href={`/projects/${blog.slug}`} className="block relative z-10 group/book">
                                                 {/* Glow Effect - Inside Link for better hover detection */}
                                                 <div
                                                     className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[180%] aspect-square -z-10 blur-[80px] opacity-0 group-hover/book:opacity-70 group-hover/book:scale-110 transition-all duration-700 rounded-full pointer-events-none"
@@ -210,7 +202,7 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
                                                             {blog.category.replace(/-/g, ' ')}
                                                         </span>
                                                         <span className="text-[10px] font-bold text-muted-foreground/30 uppercase tracking-widest">
-                                                            {new Date(blog.date).getFullYear()}
+                                                            Project
                                                         </span>
                                                     </div>
                                                     <p className="text-sm text-muted-foreground line-clamp-2 font-medium leading-relaxed">
@@ -226,7 +218,7 @@ export default function StatsSection({ scrollYProgress, showOnly }: { scrollYPro
                     </div>
 
                     <div className="flex justify-center md:hidden pt-8">
-                        <Link href="/blog" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/40 hover:text-foreground transition-colors group">
+                        <Link href="/projects" className="flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-muted-foreground/40 hover:text-foreground transition-colors group">
                             Browse Full Archive
                             <ArrowUpRight className="w-4 h-4" />
                         </Link>

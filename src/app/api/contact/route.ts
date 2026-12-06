@@ -16,8 +16,12 @@ export async function POST(req: Request) {
         const { name, email, subject, message } = await req.json();
 
         // Basic validation
-        if (!name || !email || !message) {
+        if (typeof name !== 'string' || typeof email !== 'string' || typeof message !== 'string' || !name.trim() || !message.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+        }
+
+        if (!process.env.EMAIL_USER || !process.env.EMAIL_APP_PASSWORD) {
+            return NextResponse.json({ error: 'Contact form is not configured. Please email Krishanth directly.' }, { status: 503 });
         }
 
         const transporter = nodemailer.createTransport({
@@ -39,6 +43,7 @@ export async function POST(req: Request) {
         const mailOptions = {
             from: process.env.EMAIL_USER || '',
             to: process.env.EMAIL_USER || '', // Where you want to receive the messages
+            replyTo: email,
             subject: `New Message: ${safeSubject}`,
             html: `
                 <div style="font-family: sans-serif; padding: 20px; border: 1px solid #eee; border-radius: 8px;">

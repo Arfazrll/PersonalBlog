@@ -4,6 +4,7 @@ import { ArrowUp, ExternalLink } from "lucide-react";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate, useInView } from "framer-motion";
 import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { portfolioData } from '@/data/portfolio';
 
 function Counter({ value, decimals = 0 }: { value: number; decimals?: number }) {
   const count = useMotionValue(1);
@@ -35,33 +36,33 @@ export default function Testimonial1() {
 
   const stats: StatItem[] = [
     {
-      value: 3.62,
-      decimals: 2,
-      suffix: "/4.0",
-      label: "Current GPA",
-      href: "/resume",
-      cta: "View Resume",
+      value: portfolioData.projects.filter(project => project.category === 'AI & Intelligent Systems').length,
+      decimals: 0,
+      suffix: '',
+      label: "AI Projects",
+      href: "/projects",
+      cta: "View Projects",
     },
     {
-      value: 20,
+      value: portfolioData.projects.length,
       decimals: 0,
-      suffix: "+",
+      suffix: "",
       label: "Projects Completed",
       href: "/projects",
       cta: "View Projects",
     },
     {
-      value: 2,
+      value: portfolioData.experiences.length,
       decimals: 0,
-      suffix: " Years",
-      label: "Professional Exp",
+      suffix: "",
+      label: "Experience & Contributions",
       href: "/experience",
       cta: "Explore Career",
     },
     {
-      value: 34,
+      value: portfolioData.techStack.length,
       decimals: 0,
-      suffix: "+",
+      suffix: "",
       label: "Tech & Tools",
       href: "/skills",
       cta: "See Skills",

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 700" role="img" aria-label="Illustration of the Bright Data CLI">
+  <rect width="1000" height="700" fill="#10151d"/>
+  <rect x="72" y="78" width="856" height="544" rx="24" fill="#1b2531"/>
+  <circle cx="113" cy="119" r="10" fill="#f08c75"/>
+  <circle cx="145" cy="119" r="10" fill="#e9c46a"/>
+  <circle cx="177" cy="119" r="10" fill="#8ac98c"/>
+  <text x="72" y="240" fill="#8fe0cb" font-family="Arial, sans-serif" font-size="35" font-weight="700">BRIGHT DATA CLI</text>
+  <text x="72" y="328" fill="#ebf4f5" font-family="Consolas, monospace" font-size="30">$ brightdata search "AI engineering"</text>
+  <text x="72" y="387" fill="#9aadc0" font-family="Consolas, monospace" font-size="25">search   scrape   extract</text>
+  <text x="72" y="444" fill="#9aadc0" font-family="Consolas, monospace" font-size="25">JSON     HTML     Markdown</text>
+  <rect x="72" y="493" width="19" height="36" fill="#8fe0cb"/>
+</svg>

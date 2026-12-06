@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState, useEffect, type FC } from "react";
+import { lazy, Suspense, useRef, useState, useEffect, type FC } from "react";
 import { usePerformance } from "@/hooks/usePerformance";
-import Spline from '@splinetool/react-spline';
+const Spline = lazy(() => import('@splinetool/react-spline'));
 
 interface SplineSceneProps {
     scene: string;
@@ -13,7 +13,8 @@ export const SplineScene: FC<SplineSceneProps> = ({ scene, className }) => {
     const isMounted = useRef(true);
     const { isLowPowerMode } = usePerformance();
     const [isSceneLoaded, setIsSceneLoaded] = useState(false);
-    const [isVisible, setIsVisible] = useState(true);
+    const [isVisible, setIsVisible] = useState(false);
+    const [hasEnteredView, setHasEnteredView] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
     const splineApp = useRef<any>(null);
 
@@ -32,6 +33,7 @@ export const SplineScene: FC<SplineSceneProps> = ({ scene, className }) => {
             ([entry]) => {
                 const isIntersecting = entry.isIntersecting;
                 setIsVisible(isIntersecting);
+                if (isIntersecting) setHasEnteredView(true);
 
                 if (splineApp.current) {
                     try {
@@ -56,14 +58,14 @@ export const SplineScene: FC<SplineSceneProps> = ({ scene, className }) => {
 
     // Fallback timer just in case onLoad fails
     useEffect(() => {
-        if (isLowPowerMode) return;
+        if (isLowPowerMode || !hasEnteredView) return;
         const timeoutId = setTimeout(() => {
             if (isMounted.current && !isSceneLoaded) {
                 setIsSceneLoaded(true);
             }
         }, 8000);
         return () => clearTimeout(timeoutId);
-    }, [isLowPowerMode, isSceneLoaded]);
+    }, [isLowPowerMode, isSceneLoaded, hasEnteredView]);
 
     if (isLowPowerMode) {
         return (
@@ -108,7 +110,7 @@ export const SplineScene: FC<SplineSceneProps> = ({ scene, className }) => {
                         visibility: isVisible ? 'visible' : 'hidden'
                     }}
                 >
-                    <Spline
+                    {hasEnteredView && <Suspense fallback={null}><Spline
                         scene={scene}
                         onLoad={(app) => {
                             splineApp.current = app;
@@ -120,7 +122,7 @@ export const SplineScene: FC<SplineSceneProps> = ({ scene, className }) => {
                             transform: 'scale(1.2)',
                             transformOrigin: 'center center'
                         }}
-                    />
+                    /></Suspense>}
                 </div>
             </div>
         </div>
