@@ -1,19 +1,12 @@
 'use client';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Download, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Download } from 'lucide-react';
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
 import { usePerformance } from '@/hooks/usePerformance';
-import { PdfViewer } from '@/components/ui/pdf-viewer';
 
 export default function ResumePage() {
     const { isLowPowerMode } = usePerformance();
-    // File ID: 1mfYs2MOHpwEFLe-Ld4OCcgS1Lbo6wW7O
-    const fileId = "1mfYs2MOHpwEFLe-Ld4OCcgS1Lbo6wW7O";
-    const resumeUrl = `https://drive.google.com/file/d/${fileId}/view?usp=sharing`;
-
-    // Standard preview URL with sharing context
-    const previewUrl = `https://drive.google.com/file/d/${fileId}/preview?usp=sharing`;
+    const resumeUrl = '/resume.pdf';
 
     return (
         <div className="h-screen bg-background relative flex flex-col pt-24 pb-4 overflow-hidden">
@@ -35,12 +28,11 @@ export default function ResumePage() {
                 <div className="flex items-center gap-4">
                     <a
                         href={resumeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                        download="Krishanth-Christopher-CV.pdf"
                         className="flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary/10 text-primary font-medium hover:bg-primary/20 transition-all active:scale-95 shadow-sm"
                     >
-                        <ExternalLink className="w-4 h-4" />
-                        <span>Open in New Tab</span>
+                        <Download className="w-4 h-4" />
+                        <span>Download CV</span>
                     </a>
                 </div>
             </motion.div>
@@ -53,7 +45,7 @@ export default function ResumePage() {
                 className="flex-1 w-full max-w-[1400px] mx-auto px-4 md:px-6 min-h-0 pb-4 relative"
             >
                 <div className="w-full h-full bg-muted/30 rounded-2xl border border-border/50 overflow-hidden relative group">
-                    <PdfViewer url="/resume.pdf" />
+                    <iframe src={resumeUrl} title="Krishanth Christopher CV" className="h-full w-full border-0" />
                 </div>
             </motion.div>
         </div>

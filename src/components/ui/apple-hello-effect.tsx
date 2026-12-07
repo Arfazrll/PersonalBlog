@@ -219,7 +219,7 @@ function AppleHelloEnglishEffect({
         transition={{
           duration: calc(0.8),
           ease: "easeInOut",
-          opacity: { duration: 0.4 },
+          opacity: { duration: calc(0.4) },
         }}
       />
 
@@ -233,7 +233,7 @@ function AppleHelloEnglishEffect({
           duration: calc(2.8),
           ease: "easeInOut",
           delay: calc(0.7),
-          opacity: { duration: 0.7, delay: calc(0.7) },
+          opacity: { duration: calc(0.7), delay: calc(0.7) },
         }}
         onAnimationComplete={onAnimationComplete}
       />

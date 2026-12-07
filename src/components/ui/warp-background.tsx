@@ -1,7 +1,7 @@
 "use client"
 
 import React, { HTMLAttributes, useCallback, useMemo } from "react"
-import { motion } from "framer-motion"
+import { motion, type MotionStyle } from "framer-motion"
 
 import { cn } from "@/lib/utils"
 
@@ -32,17 +32,16 @@ const Beam = ({
 }) => {
   const hue = useMemo(() => Math.floor(Math.random() * 360), [])
   const ar = useMemo(() => Math.floor(Math.random() * 10) + 1, [])
+  const beamStyle: MotionStyle & Record<`--${string}`, string> = {
+    "--x": `${x}`,
+    "--width": `${width}`,
+    "--aspect-ratio": `${ar}`,
+    "--background": `linear-gradient(to top, hsl(${hue} 50% 65% / 0.8), transparent)`,
+  }
 
   return (
     <motion.div
-      style={
-        {
-          "--x": `${x}`,
-          "--width": `${width}`,
-          "--aspect-ratio": `${ar}`,
-          "--background": `linear-gradient(to top, hsl(${hue} 50% 65% / 0.8), transparent)`,
-        } as React.CSSProperties
-      }
+      style={beamStyle}
       className="absolute top-0 left-[var(--x)] [aspect-ratio:1/var(--aspect-ratio)] [width:var(--width)] [background-image:var(--background)] mix-blend-screen opacity-70"
       initial={{ y: "100cqmax", x: "-50%" }}
       animate={paused ? {} : { y: "-100cqi", x: "-50%" }}

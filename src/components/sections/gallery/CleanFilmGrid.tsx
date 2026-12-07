@@ -6,11 +6,21 @@ import Image from "next/image";
 // import { portfolioData } from "@/data/portfolio";
 import { X, Play, Maximize2, ChevronLeft, ChevronRight, Minimize2, ListFilter, ArrowDownUp, ImageIcon, Video, ArrowRight, LayoutGrid, StretchHorizontal, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { getAllGalleryImages, GalleryImage } from "@/app/actions/getGalleryImages";
+import { galleryImages } from "@/lib/portfolio-images";
 import MagneticEffect from "@/components/ui/MagneticEffect";
 import { InfiniteImageField } from "@/components/ui/infinite-image-field";
 
 type FilterType = 'all' | 'image' | 'video';
+const galleryItems = galleryImages.map((img, index) => ({
+    id: `gallery-${index}`,
+    title: img.filename.split('.')[0].replace(/-/g, ' '),
+    type: 'image',
+    category: 'Gallery',
+    date: '',
+    thumbnail: img.src,
+    url: img.src,
+    description: 'Project screenshot',
+}));
 // type SortType = 'newest' | 'oldest';
 
 
@@ -22,31 +32,6 @@ export default function CleanFilmGrid({ isLowPowerMode }: { isLowPowerMode?: boo
     const [viewMode, setViewMode] = useState<'rows' | 'grid' | 'infinite'>('grid'); // Default grid
     const [isLightboxMaximized, setIsLightboxMaximized] = useState(false);
     const [visibleCount, setVisibleCount] = useState(12);
-    const [galleryItems, setGalleryItems] = useState<any[]>([]);
-
-    useEffect(() => {
-        const fetchImages = async () => {
-            try {
-                const images = await getAllGalleryImages();
-                const formattedItems = images.map((img, index) => ({
-                    id: `gallery-${index}`,
-                    title: img.filename.split('.')[0].replace(/-/g, ' '),
-                    type: 'image',
-                    category: 'Gallery',
-                    date: '2024',
-                    thumbnail: img.src,
-                    url: img.src,
-                    description: 'Gallery Image'
-                }));
-                setGalleryItems(formattedItems);
-            } catch (error) {
-                console.error("Failed to load gallery images", error);
-            }
-        };
-        fetchImages();
-    }, []);
-
-    // Use dynamic items instead of portfolioData
     const allItems = galleryItems;
 
     // Grouping Logic

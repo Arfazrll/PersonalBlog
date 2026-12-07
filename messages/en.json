@@ -36,13 +36,13 @@
     },
     "hero": {
         "greeting": "Welcome to my digital space",
-        "subtitle": "Full Stack Developer • AI Engineer • Data Scientist",
+        "subtitle": "AI Engineer • Full-Stack Developer • AI Enthusiast",
         "cta": {
             "primary": "Explore Projects",
             "secondary": "Get in Touch",
             "exploreMore": "Explore More"
         },
-        "badge": "Available for opportunities",
+        "badge": "AI & Full-Stack Development",
         "scroll": "Scroll Down",
         "role": "Software Engineer",
         "description": "Building intelligent systems at the intersection of <span class='text-primary font-semibold'>AI</span>, <span class='text-secondary font-semibold'>Engineering</span>, and <span class='text-accent font-semibold'>Scalable Architecture</span>."
@@ -50,7 +50,7 @@
     "about": {
         "title": "About Me",
         "subtitle": "Tech Explorer & Problem Solver",
-        "description": "A passionate tech explorer specializing in Full Stack Development, Artificial Intelligence, and Data Science. Currently diving deep into AI Agents and Blockchain technology.",
+        "description": "An IT student at SLIIT building Generative AI applications, RAG pipelines, APIs, and modern full-stack software.",
         "stats": {
             "experience": "Years Learning",
             "projects": "Projects Done",
@@ -67,10 +67,10 @@
             "headlineData": "Scalable Data.",
             "headlineSoftware": "Robust software engineering",
             "thesis": "I build intelligent systems and the <span class='text-primary italic font-serif-elegant font-normal'>data infrastructure</span> that makes them reliable at scale.",
-            "scope": "Focusing on predictive models, optimized data processing, and RAG pipelines designed for production environments and measurable performance.",
+            "scope": "Exploring RAG pipelines, AI agents, and full-stack applications through practical projects.",
             "bridging": "Bridging labs and live systems.",
             "integration": "Beyond models, I architect full-stack ecosystems: secure backends, robust data architectures, and scalable pipelines.",
-            "signature": "Azril",
+            "signature": "Krishanth",
             "role": "AI, Data & Software Engineer",
             "aboutMe": "About Me",
             "scroll": "Scroll to Explore",
@@ -80,9 +80,9 @@
             "label": "Core Engineering",
             "title": "Proven <span class='text-primary italic font-serif font-light lowercase'>stack.</span> <br /> Measurable <span class='italic font-serif font-light text-foreground'>results.</span>",
             "p1": "I develop applied AI systems using TensorFlow, Scikit-learn, and LangChain, structuring workflows and exposing models as services through Flask and FastAPI.",
-            "p2": "Integrated into full-stack apps with Next.js, Express.js, and Spring Boot, backed by PostgreSQL and Prisma ORM.",
-            "p3": "All projects use disciplined version control, Docker containerization, and are built for stable production deployment.",
-            "gpa": "Academic GPA",
+            "p2": "I build full-stack applications with Next.js, TypeScript, FastAPI, and Prisma ORM.",
+            "p3": "My work includes APIs, Docker-based workflows, and open-source collaboration.",
+            "gpa": "AI Projects",
             "projects": "Projects Built",
             "years": "Years Exp."
         },
@@ -95,14 +95,14 @@
             },
             "web3": {
                 "title": "WEB3 & BLOCKCHAIN",
-                "desc": "Building decentralized applications with Solidity and Hardhat. Currently hands-on with smart contract development through projects like the Web3 Guestbook DApp on Ethereum."
+                "desc": "Exploring MCP, intelligent automation, and open-source AI tooling through hands-on contributions."
             }
         },
         "profile": {
             "title": "Architecting Scalable Systems <br /> Where Intelligence Meets Engineering.",
             "narrativeLabel": "Core Narrative",
-            "narrative": "As an Information Technology student specializing in Artificial Intelligence and Software Engineering, I focus on building systems that bridge research foundations with production-ready implementation.",
-            "narrative2": "My work combines algorithmic thinking, backend engineering, and scalable architecture to deliver solutions that are intelligent, reliable, and built for real-world impact.",
+            "narrative": "I am an AI Engineering and Full-Stack Development enthusiast pursuing a BSc (Hons) in Information Technology at SLIIT.",
+            "narrative2": "I build Generative AI applications, RAG workflows, REST APIs, and full-stack software, and contribute to open source.",
             "pillars": {
                 "reliable": {
                     "title": "Robust by Design",
@@ -137,51 +137,36 @@
             },
             "experiencesList": [
                 {
-                    "company": "Dicoding Academy",
-                    "role": "MACHINE LEARNING CODE REVIEWER",
-                    "desc": "Technical evaluation and quality assurance of ML project submissions. Validating logical correctness, efficiency, and enforcing industry best practices for learners."
+                    "company": "Upwork & Fiverr",
+                    "role": "FREELANCE AI DEVELOPER",
+                    "desc": "Delivered freelance projects, including a deep learning application for real-time emoji generation."
                 },
                 {
-                    "company": "Advanced Software Engineering Laboratory",
-                    "role": "SYSTEM ANALYST INTERN",
-                    "desc": "Translating complex requirements into SRS documentation and designing system architectures using UML diagrams. focused on software design."
-                },
-                {
-                    "company": "Cyber Physical System Laboratory",
-                    "role": "RESEARCH ASSISTANT (CONTRACT)",
-                    "desc": "Developing AI-driven research products and designing learning materials for Deep Learning and Computer Vision. Contributing to intelligent systems."
-                },
-                {
-                    "company": "HUMIC Engineering Research Center",
-                    "role": "AI DEVELOPER INTERN",
-                    "desc": "Built Transformer-based attack detection models for cybersecurity applications. Managed large-scale datasets through the full ML pipeline."
-                },
-                {
-                    "company": "Cyber Physical System Laboratory",
-                    "role": "COMPUTER VISION RESEARCHER INTERN",
-                    "desc": "End-to-end development of intelligent models using state-of-the-art Deep Learning architectures. Implemented ML algorithms for real-world applications."
+                    "company": "Umbryn MCP",
+                    "role": "OPEN-SOURCE CONTRIBUTOR",
+                    "desc": "Contributed Python bug fixes, code improvements, and automated tests through pull requests and reviews."
                 }
             ],
             "projectsList": [
                 {
-                    "title": "Creative Portfolio Website",
-                    "desc": "Modern, animated portfolio with 3D elements, physics-simulated interactions, and shader-based warp effects. Engineered for high performance & optimization."
+                    "title": "Enterprise Knowledge Assistant",
+                    "desc": "RAG-powered document assistant with retrieval, reasoning, and citation agents."
                 },
                 {
-                    "title": "SNBTIn - Platform Persiapan SNBT 2025",
-                    "desc": "Leading EdTech platform in Indonesia for exam preparation. Featuring a comprehensive learning ecosystem with interactive and real-time analytics."
+                    "title": "Hire Smart",
+                    "desc": "AI-powered internship and job preparation with role-specific questions and semantic evaluation."
                 },
                 {
-                    "title": "TerraFlow Platform",
-                    "desc": "Enterprise IoT solution for precision agriculture. ESP32 sensor nodes communicate with Firebase via a Go (Gin), with a Next.js dashboard for real-time monitoring"
+                    "title": "CryptoMind AI",
+                    "desc": "Multi-agent cryptocurrency research across news and historical price data."
                 },
                 {
-                    "title": "DocsInsight Engine",
-                    "desc": "Private RAG platform for intelligent document analysis. Powered by local LLMs through Ollama, with LangChain orchestration and ChromaDB vector search."
+                    "title": "Emotion2Emoji",
+                    "desc": "A freelance deep learning application for real-time emoji generation from facial expressions."
                 },
                 {
-                    "title": "POLABDC Dental Management",
-                    "desc": "AI-powered dental clinic SaaS with disease prediction, real-time queue management, and a Monorepo architecture Next.js, Express.js, and Python"
+                    "title": "Bright Data CLI",
+                    "desc": "Python command-line tool for web search, scraping, and structured extraction."
                 }
             ],
             "discoverMore": "Discover More"
@@ -345,29 +330,29 @@
             "subtitle": "Have an idea? Let's build something extraordinary together.",
             "ticker": {
                 "build": "Let's Build Something Amazing · ",
-                "freelance": "Available for Freelance · "
+                "freelance": "AI & Full-Stack Development · "
             }
         },
         "faqData": [
             {
                 "q": "What is your main area of expertise?",
-                "a": "As an Information Technology student at Telkom University and a Research Assistant at the Cyber Physical System Laboratory, I specialize in the intersection of Artificial Intelligence (Computer Vision & Deep Learning), Full-stack Development (Next.js & Node.js), and emerging Blockchain/Web3 technologies."
+                "a": "I am an IT student at SLIIT focused on AI engineering, RAG systems, AI agents, and full-stack development with Next.js, TypeScript, and Python."
             },
             {
                 "q": "Are you available for research or freelance collaborations?",
-                "a": "Absolutely. I am currently active in AI research at the CPS Lab and HUMIC Research Center, but I'm always open to innovative freelance projects, internships, or technical collaborations that bridge innovation with strategic execution."
+                "a": "Please email me to discuss a project, internship, or collaboration. I can share relevant experience and availability directly."
             },
             {
                 "q": "What is your typical tech stack for production?",
-                "a": "For AI projects, I primarily use Python with TensorFlow, PyTorch, and YOLO. For web applications, my go-to is the T3-style stack: Next.js, TypeScript, and Tailwind CSS, often integrated with AI Agents or Smart Contracts where appropriate."
+                "a": "My projects use Python, FastAPI, LangGraph, and Ollama for AI workflows, and Next.js, TypeScript, Tailwind CSS, and Prisma for full-stack applications."
             },
             {
-                "q": "Do you have experience with enterprise or lab projects?",
-                "a": "Yes, I've served as a System Analyst and AI Developer in various research-driven environments. I've architected everything from AIoT platforms and attack detection systems to student practicum modules for global audiences."
+                "q": "What freelance and open-source experience do you have?",
+                "a": "I have delivered freelance projects on Upwork and Fiverr, including a deep learning application for real-time emoji generation. I also contribute Python fixes and automated tests to Umbryn MCP."
             },
             {
                 "q": "How can we start a partnership or project?",
-                "a": "The most efficient way is to use the contact form above or reach out directly via email at azril4974@gmail.com. I'm usually able to respond within 24 hours to discuss how my technical skill set can add value to your initiatives."
+                "a": "Email me at Krishanthchristopher77@gmail.com or connect through LinkedIn or GitHub. The contact form works when email delivery is configured."
             }
         ]
     },
@@ -397,7 +382,7 @@
     "ctaSection": {
         "title": "Let's Build Something",
         "together": "Together",
-        "subtitle": "Open to strategic collaborations in AI driven systems and scalable full Stack Engineering. Let’s transform ambitious ideas into production ready solutions.",
+        "subtitle": "Building AI systems and full-stack applications. Get in touch to discuss an idea or collaboration.",
         "start": "Hire Me",
         "work": "View My Resume",
         "words": {
@@ -406,8 +391,8 @@
             "intelligent": "Intelligent",
             "creative": "Creative"
         },
-        "ribbon1": "Next.js • React • Python • PyTorch • Pandas • TypeScript • Node.js • Scikit-Learn • TensorFlow • SQL",
-        "ribbon2": "Software Engineer • AI Engineer • Data Scientist • Data Analyst • Machine Learning Engineer • Backend Developer • Full Stack Engineer • NLP Engineer • Data Engineer • Web Developer"
+        "ribbon1": "Next.js • React • Python • FastAPI • LangGraph • TypeScript • Node.js • TensorFlow • SQL",
+        "ribbon2": "AI Engineer • Full-Stack Developer • RAG Builder • Open-Source Contributor • Software Developer"
     },
     "stats": {
         "systemStatus": "System Status: Analytics Active",
@@ -430,8 +415,8 @@
         "loadStable": "SYSTEM_LOAD: STABLE"
     },
     "projectHeader": {
-        "title": "Architecting Digital Reality",
-        "subtitle": "A curated showcase of technical innovation and creative engineering. Exploring the frontiers of <span class='font-bold text-foreground'>Artificial Intelligence</span>, Blockchain, Data, and Immersive Web experiences."
+        "title": "AI Systems in Practice",
+        "subtitle": "A collection of AI engineering, intelligent automation, and full-stack projects."
     },
     "common": {
         "loading": "Loading...",
@@ -471,7 +456,7 @@
     },
     "blog": {
         "title": "Thoughts & Explorations",
-        "subtitle": "Bridging the gap between technical complexity and practical implementation. A collection of insights on AI, Web3, and Software Engineering.",
+        "subtitle": "Notes on AI engineering and full-stack development are coming soon.",
         "sectionBadge": "The Digital Archive",
         "search": "Search articles...",
         "readTime": "min read",
@@ -497,7 +482,7 @@
     },
     "chatbot": {
         "title": "AI Assistant",
-        "subtitle": "Ask me about Azril",
+        "subtitle": "Ask me about Krishanth",
         "placeholder": "Type a message...",
         "greeting": "Hi! I'm an AI assistant for **{name}**. 👋\n\nI can answer questions about:\n- Skills & technical expertise\n- Projects and work\n- Experience\n- Education\n- And more!\n\nAnything you'd like to ask?",
         "suggestions": [
@@ -509,6 +494,10 @@
         "error": "An error occurred. Please try again.",
         "invalidResponse": "Invalid response from server.",
         "unknownError": "An unknown error occurred.",
+        "timeout": "That request took too long. Please try again.",
+        "basicMode": "Basic portfolio mode — AI is unavailable",
+        "basicAnswer": "Basic portfolio answer",
+        "send": "Send message",
         "retry": "Try again",
         "inputHint": "Enter to send, Shift+Enter for newline",
         "close": "Close chat"

@@ -9,8 +9,6 @@ export async function generateStaticParams() {
     }));
 }
 
-import { getProjectImages } from '@/app/actions/getProjectImages'; // Import server action
-
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
     const { slug } = await params;
     const project = portfolioData.projects.find((p) => p.slug === slug);
@@ -19,8 +17,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
         notFound();
     }
 
-    // Fetch dynamic images from public/project folder
-    const galleryImages = await getProjectImages(slug, project.title);
+    const galleryImages = project.galleryImages ?? [];
 
     // If dynamic images found, override the project data
     const updatedProject = {

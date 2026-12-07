@@ -9,6 +9,7 @@ import { cn, formatDate } from '@/lib/utils';
 import { portfolioData } from '@/data/portfolio';
 import { Achievement } from '@/types';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 
 const FallingText = dynamic(() => import('@/components/effects/FallingText'), {
     ssr: false,
@@ -202,19 +203,19 @@ const AchievementCard = React.memo(React.forwardRef<HTMLDivElement, {
                         {/* Credential ID - Mono style */}
                         <div className="absolute bottom-4 left-4 z-20">
                             <div className="text-[10px] font-mono text-white/60 uppercase tracking-widest mb-1 shadow-black/50 drop-shadow-sm">
-                                {achievement.credentialId ? achievement.credentialId : "Verified Credential"}
+                                {achievement.credentialId || achievement.issuer}
                             </div>
                         </div>
 
                         {/* Date Overlay */}
-                        <div className="absolute bottom-4 right-4 z-20 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/10">
+                        {achievement.date && <div className="absolute bottom-4 right-4 z-20 px-2.5 py-1 rounded-lg bg-white/10 backdrop-blur-md border border-white/10">
                             <div className="flex items-center gap-1.5">
                                 <Calendar className="w-3 h-3 text-white/70" />
                                 <span className="text-[10px] text-white/90 font-bold drop-shadow-sm">
                                     {new Date(achievement.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase()}
                                 </span>
                             </div>
-                        </div>
+                        </div>}
                     </div>
 
                     <div className={cn(
@@ -538,11 +539,11 @@ const AchievementModal = React.forwardRef<HTMLDivElement, {
                             <div className="grid grid-cols-1 gap-2.5 font-mono">
                                 <div className="group flex flex-col gap-1 p-4 rounded-xl bg-foreground/[0.03] border border-border/50 hover:bg-foreground/[0.05] transition-all">
                                     <span className="text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">$ date --issued</span>
-                                    <span className="text-[10px] font-bold text-foreground/90 uppercase tracking-wider">{formatDate(achievement.date)}</span>
+                                    <span className="text-[10px] font-bold text-foreground/90 uppercase tracking-wider">{achievement.date ? formatDate(achievement.date) : 'Not provided'}</span>
                                 </div>
                                 <div className="group flex flex-col gap-1 p-4 rounded-xl bg-foreground/[0.03] border border-border/50 hover:bg-foreground/[0.05] transition-all">
                                     <span className="text-[8px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">$ credential --id</span>
-                                    <code className="text-[10px] font-bold text-primary">{achievement.credentialId || "VERIFIED_RECORD"}</code>
+                                    <code className="text-[10px] font-bold text-primary">{achievement.credentialId || 'Not provided'}</code>
                                 </div>
                             </div>
 
@@ -722,8 +723,8 @@ export default function AchievementsPage() {
             achievements = achievements.filter(a => a.category.toLowerCase() === activeCategory.toLowerCase());
         }
         achievements.sort((a, b) => {
-            const dateA = new Date(a.date).getTime();
-            const dateB = new Date(b.date).getTime();
+            const dateA = a.date ? new Date(a.date).getTime() : 0;
+            const dateB = b.date ? new Date(b.date).getTime() : 0;
             return sortOrder === 'newest' ? dateB - dateA : dateA - dateB;
         });
         return achievements;
@@ -775,6 +776,13 @@ export default function AchievementsPage() {
     return (
 
         <div className="min-h-screen bg-background text-foreground overflow-x-clip">
+            <Link
+                href="/#achievements"
+                className="fixed left-4 top-28 z-50 inline-flex min-h-11 items-center gap-2 rounded-full bg-background/90 px-4 py-2 text-sm font-medium text-foreground shadow-sm backdrop-blur-md transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-background md:left-8"
+            >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                Back to Portfolio
+            </Link>
             {/* Hero Scroll Section */}
             <ErrorBoundary fallback={<div className="h-[60vh] flex items-center justify-center">Hero Unavailable</div>}>
                 <CertificateHeroScroll isLowPowerMode={isLowPowerMode} />
@@ -1044,8 +1052,8 @@ export default function AchievementsPage() {
                         >
                             <ErrorBoundary fallback={<div className="text-center opacity-50">Visuals Unavailable</div>}>
                                 <FallingText
-                                    text="Python TensorFlow LangChain Next.js PyTorch OpenCV Blockchain Kubernetes Docker TypeScript DeepLearning Ultralytics Nodejs MLOps Cloud"
-                                    highlightWords={['Python', 'TensorFlow', 'LangChain', 'Blockchain', 'DeepLearning']}
+                                    text="Python TensorFlow LangGraph Next.js React OpenCV RAG Docker TypeScript FastAPI AI Agents Embeddings"
+                                    highlightWords={['Python', 'TensorFlow', 'LangGraph', 'RAG', 'FastAPI']}
                                     trigger="scroll"
                                     gravity={0.8}
                                     mouseConstraintStiffness={0.2}

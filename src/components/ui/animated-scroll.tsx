@@ -15,8 +15,8 @@ const pages = [
         leftContent: null,
         rightContent: {
             heading: 'Intelligence Systems',
-            description: 'Specializing in architecting autonomous systems and intelligence-driven platforms. From fine-tuning LLMs and engineering RAG architectures to developing deep learning models for Computer Vision and NLP.',
-            skills: ["LLM Fine-tuning", "RAG Systems", "Deep Learning", "Computer Vision", "MLOps", "Data Analytics"],
+            description: 'Building RAG assistants, multi-agent workflows, and computer-vision applications with practical AI tools.',
+            skills: ["RAG Systems", "AI Agents", "Deep Learning", "Computer Vision", "LLMs", "Data Analytics"],
             hoverColor: "bg-red-600/10"
         },
     },
@@ -27,8 +27,8 @@ const pages = [
         rightComponent: <Loader type="software" />,
         leftContent: {
             heading: 'Scalable Systems',
-            description: 'Building the foundation for resilient digital ecosystems. I engineer full-stack solutions with a focus on system architecture, modular design, and high-performance backends using Go, Next.js, and Python.',
-            skills: ["System Architecture", "Full-Stack Dev", "Docker & K8s", "API Design", "DevOps", "Software Design"],
+            description: 'Developing full-stack applications and APIs with Next.js, TypeScript, Python, and FastAPI.',
+            skills: ["Full-Stack Dev", "Next.js", "FastAPI", "API Design", "Docker", "TypeScript"],
             hoverColor: "bg-blue-600/10"
         },
         rightContent: null,

@@ -89,7 +89,7 @@ const CenterImage = ({ scrollY }: { scrollY: MotionValue<number> }) => {
                     borderRadius,
                     opacity,
                     backgroundImage:
-                        "url('/experience/Foto Utama.webp')",
+                        "url('/krishanth/hero-optimized.jpg')",
                     backgroundPosition: "center",
                     backgroundSize: "cover",
                     backgroundRepeat: "no-repeat",
@@ -122,9 +122,9 @@ const CenterImage = ({ scrollY }: { scrollY: MotionValue<number> }) => {
                     </h1>
 
                     <p className="w-full max-w-4xl text-center text-[clamp(10px,1.2vw,14px)] font-bold text-foreground/50 dark:text-white/50 tracking-[clamp(0.1em,0.4em,0.4em)] leading-relaxed md:leading-[2.2] uppercase">
-                        Merging technical precision with creative vision.
+                        AI engineering and full-stack development.
                         <br className="hidden md:block" />
-                        A curated timeline of my professional journey, from foundational code to AI solutions.
+                        My education, freelance projects, and open-source contributions.
                     </p>
                 </motion.div>
             </div>
@@ -145,8 +145,8 @@ const ParallaxImages = ({ scrollY }: { scrollY: MotionValue<number> }) => {
             <div className="col-span-3 col-start-2">
                 <ParallaxImg
                     scrollY={scrollY}
-                    src="/experience/FotoSC1.webp"
-                    alt="Space launch"
+                    src="/krishanth/projects/enterprise-knowledge-assistant-optimized.jpg"
+                    alt="Enterprise Knowledge Assistant screenshot"
                     start={800}
                     end={-1500}
                     className="w-full shadow-2xl rounded-2xl border border-white/10 aspect-[4/3] object-cover"
@@ -157,8 +157,8 @@ const ParallaxImages = ({ scrollY }: { scrollY: MotionValue<number> }) => {
             <div className="col-span-3 col-start-10 mb-32">
                 <ParallaxImg
                     scrollY={scrollY}
-                    src="/experience/FotoSC2.webp"
-                    alt="Space launch"
+                    src="/krishanth/projects/hire-smart.jpg"
+                    alt="Hire Smart screenshot"
                     start={1000}
                     end={-1500}
                     className="w-full shadow-2xl rounded-2xl border border-white/10 aspect-square object-cover"
@@ -169,8 +169,8 @@ const ParallaxImages = ({ scrollY }: { scrollY: MotionValue<number> }) => {
             <div className="col-span-4 col-start-5 mb-10">
                 <ParallaxImg
                     scrollY={scrollY}
-                    src="/experience/FotoSC3.webp"
-                    alt="Satellite view"
+                    src="/krishanth/projects/cryptomind-ai.png"
+                    alt="CryptoMind AI screenshot"
                     start={900}
                     end={-1800}
                     className="w-full shadow-2xl rounded-2xl border border-white/10 aspect-video object-cover"
@@ -181,8 +181,8 @@ const ParallaxImages = ({ scrollY }: { scrollY: MotionValue<number> }) => {
             <div className="col-span-3 col-start-1 mb-64">
                 <ParallaxImg
                     scrollY={scrollY}
-                    src="/experience/FotoSC4.webp"
-                    alt="Space texture"
+                    src="/krishanth/projects/emotion2emoji.png"
+                    alt="Emotion2Emoji screenshot"
                     start={1200}
                     end={-2000}
                     className="w-full shadow-2xl rounded-2xl border border-white/10 aspect-[3/4] object-cover"
@@ -193,8 +193,8 @@ const ParallaxImages = ({ scrollY }: { scrollY: MotionValue<number> }) => {
             <div className="col-span-4 col-start-8 mb-40">
                 <ParallaxImg
                     scrollY={scrollY}
-                    src="/experience/FotoSC5.webp"
-                    alt="Orbiting satellite"
+                    src="/krishanth/projects/smart-campus.jpg"
+                    alt="Smart Campus screenshot"
                     start={1100}
                     end={-2000}
                     className="w-full shadow-2xl rounded-2xl border border-white/10 aspect-video object-cover"

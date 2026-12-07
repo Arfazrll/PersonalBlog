@@ -24,59 +24,16 @@ import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useInView, animate } from 'framer-motion';
 import { useIsInStack } from './showcase-stack';
 import { useLenis } from 'lenis/react';
+import { portfolioData } from '@/data/portfolio';
 
-const GITHUB_USER = "Arfazrll";
+const GITHUB_USER = "spooferkrish";
 
-const PINNED_REPOS = [
-  {
-    name: "PersonalBlog",
-    desc: "Professional portfolio built with Next.js 15, TypeScript, and Tailwind CSS. Features 3D physics (R3F), GSAP animations, and real-time coding stats via WakaTime and GitHub APIs. Support EN/ID.",
-    stars: 67,
-    forks: 12,
-    lang: "TypeScript",
-    url: "https://github.com/Arfazrll/PersonalBlog"
-  },
-  {
-    name: "Browser-Automation-Agent",
-    desc: "A robust CLI powering autonomous web agents. Seamlessly integrate Playwright, browser-use, and LangChain to automate your daily web workflows.",
-    stars: 10,
-    forks: 2,
-    lang: "Python",
-    url: "https://github.com/Arfazrll/Browser-Automation-Agent"
-  },
-  {
-    name: "Security-Automation-GenAI",
-    desc: "Deep Learning and Generative AI (Transformers & Attention Mechanisms) for automated cybersecurity threat detection, covering SQL Injection, DDoS, Network Intrusion, and Malware analysis.",
-    stars: 9,
-    forks: 2,
-    lang: "Jupyter Notebook",
-    url: "https://github.com/Arfazrll/Security-Automation-GenAI"
-  },
-  {
-    name: "POLABDC",
-    desc: "POLABDC (Pondok Labu Dental Care) Dental Clinic Management System (SaaS) powered by AI. Built with Typescript Next.js, Express, Prisma, Supabase, and Google Gemini AI for assistance.",
-    stars: 8,
-    forks: 15,
-    lang: "TypeScript",
-    url: "https://github.com/Arfazrll/POLABDC"
-  },
-  {
-    name: "Digilibzx",
-    desc: "Modern Full-Stack Digital Library System built with Java Spring Boot and TypeScript Next.js . Features AI-powered book summarization (Gemini), smart borrowing cart, and Dockerized deployment.",
-    stars: 12,
-    forks: 2,
-    lang: "TypeScript",
-    url: "https://github.com/Arfazrll/Digilibzx"
-  },
-  {
-    name: "Swarm-Agent-Orchestrator",
-    desc: "Autonomous multi-agent content orchestration system for high-performance blog drafting and research. Powered by OpenAI Swarm architecture.",
-    stars: 10,
-    forks: 5,
-    lang: "Vue",
-    url: "https://github.com/Arfazrll/Swarm-Agent-Orchestrator"
-  }
-];
+const PINNED_REPOS = portfolioData.projects.filter(project => project.repoUrl).map(project => ({
+  name: project.title,
+  desc: project.description,
+  lang: project.techStack[0] ?? 'Project',
+  url: project.repoUrl!,
+}));
 
 const Counter = ({ value, duration = 1.5, trigger = true }: { value: number, duration?: number, trigger?: boolean }) => {
   const [count, setCount] = useState(0);
@@ -123,6 +80,8 @@ export const GitHubShowcase = () => {
   const [mounted, setMounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const isNearViewport = useInView(sectionRef, { once: true, margin: '500px' });
   const lenis = useLenis();
 
   // Scroll locking logic
@@ -170,16 +129,16 @@ export const GitHubShowcase = () => {
     }
   }, [isExpanded]);
 
+  useEffect(() => setMounted(true), []);
+
   useEffect(() => {
-    setMounted(true);
+    if (!isNearViewport) return;
+    const controller = new AbortController();
     const fetchData = async () => {
       try {
-        const userRes = await fetch(`https://api.github.com/users/${GITHUB_USER}`);
-        const userData = await userRes.json();
-        const reposRes = await fetch(`https://api.github.com/users/${GITHUB_USER}/repos?per_page=100&sort=updated`);
-        const reposData = await reposRes.json();
-        const eventsRes = await fetch(`https://api.github.com/users/${GITHUB_USER}/events?per_page=15`);
-        const eventsData = await eventsRes.json();
+        const response = await fetch('/api/github-profile', { signal: controller.signal });
+        if (!response.ok) throw new Error('GitHub profile unavailable');
+        const { user: userData, repos: reposData, events: eventsData } = await response.json();
 
         let totalStars = 0;
         const languagesMap: Record<string, number> = {};
@@ -245,9 +204,6 @@ export const GitHubShowcase = () => {
                   add: e.payload.pull_request.additions || 0,
                   del: e.payload.pull_request.deletions || 0
                 };
-                if (stats.add === 0 && stats.del === 0) {
-                  stats = { add: Math.floor(Math.random() * 500) + 100, del: Math.floor(Math.random() * 200) + 50 };
-                }
               }
             } else if (e.type === "CreateEvent") {
               type = e.payload.ref_type === "repository" ? "Repo" : "Other";
@@ -267,21 +223,21 @@ export const GitHubShowcase = () => {
           user: userData,
           activity: parsedActivity as GitHubActivity[],
           stats: {
-            followers: userData.followers || 33,
-            totalCommits: 1469,
-            totalRepos: userData.public_repos || 49,
+            followers: userData.followers ?? 0,
+            totalCommits: 0,
+            totalRepos: userData.public_repos ?? 0,
             stars: totalStars
           },
           topLanguages: sortedLangs
         });
         setLoading(false);
-      } catch (error) {
-        console.error("GitHub Fetch Error:", error);
+      } catch {
         setLoading(false);
       }
     };
     fetchData();
-  }, []);
+    return () => controller.abort();
+  }, [isNearViewport]);
 
   const formatDistanceToNow = (date: Date) => {
     const diffInSeconds = Math.floor((Date.now() - date.getTime()) / 1000);
@@ -290,8 +246,6 @@ export const GitHubShowcase = () => {
     if (diffInSeconds < 86400) return `${Math.floor(diffInSeconds / 3600)}h`;
     return `${Math.floor(diffInSeconds / 86400)}d`;
   };
-
-  if (!mounted) return null;
 
   const githubTheme = {
     light: ['#ebedf0', '#9be9a8', '#40c463', '#30a14e', '#216e39'],
@@ -304,7 +258,7 @@ export const GitHubShowcase = () => {
   const springTransition = { type: "spring", damping: 25, stiffness: 120 };
 
   return (
-    <section id='github-stats' className='w-full max-w-[1700px] mx-auto px-6 pt-10 pb-24 md:pt-14 md:pb-32'>
+    <section ref={sectionRef} id='github-stats' className='w-full max-w-[1700px] mx-auto px-6 pt-10 pb-24 md:pt-14 md:pb-32'>
       <style dangerouslySetInnerHTML={{
         __html: `
         .github-calendar-wrapper svg rect { shape-rendering: geometricPrecision !important; rx: 4px !important; ry: 4px !important; }
@@ -375,19 +329,19 @@ export const GitHubShowcase = () => {
             <motion.div layout className='flex flex-row gap-8 items-center'>
               <div className="flex flex-col">
                 <span className="text-3xl font-black text-[#39d353] tabular-nums tracking-tighter">
-                  <Counter value={1469} trigger={!loading} />
+                  {data.user ? <Counter value={data.stats.stars} trigger={!loading} /> : '—'}
                 </span>
-                <span className="text-[10px] font-black uppercase opacity-40 tracking-widest">Total Contributions</span>
+                <span className="text-[10px] font-black uppercase opacity-40 tracking-widest">Repository Stars</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-3xl font-black text-[#39d353] tabular-nums tracking-tighter">
-                  <Counter value={data.stats.followers} trigger={!loading} />
+                  {data.user ? <Counter value={data.stats.followers} trigger={!loading} /> : '—'}
                 </span>
                 <span className="text-[10px] font-black uppercase opacity-40 tracking-widest">Followers</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-3xl font-black text-[#39d353] tabular-nums tracking-tighter">
-                  <Counter value={data.stats.totalRepos} trigger={!loading} />
+                  {data.user ? <Counter value={data.stats.totalRepos} trigger={!loading} /> : '—'}
                 </span>
                 <span className="text-[10px] font-black uppercase opacity-40 tracking-widest">Repositories</span>
               </div>
@@ -395,7 +349,7 @@ export const GitHubShowcase = () => {
           </motion.div>
 
           <motion.p layout className='max-w-sm font-semibold text-lg text-black/50 dark:text-white/40 leading-relaxed pt-12 md:pt-20'>
-            {"A verified dashboard of technical milestones, total contributions, and real-time project activity."}
+            {"Public GitHub repositories and recent activity."}
           </motion.p>
         </motion.div>
       </motion.div>
@@ -462,7 +416,7 @@ export const GitHubShowcase = () => {
                         </motion.h3>
                       </div>
                       <div className="w-full overflow-x-auto py-4 scrollbar-hide relative github-calendar-wrapper">
-                        <GithubCalendar username={GITHUB_USER} cellSize={15} cellGap={4} />
+                        {data.user ? <GithubCalendar username={GITHUB_USER} cellSize={15} cellGap={4} /> : <p>GitHub activity is unavailable right now.</p>}
                       </div>
 
                     </div>
@@ -482,20 +436,6 @@ export const GitHubShowcase = () => {
 
                     <div className="relative flex-1 min-h-[200px]">
                       <div className="absolute inset-0 flex flex-col gap-8 overflow-y-auto pr-2 custom-scrollbar">
-                        {/* Achievements Badges */}
-                        <div className="flex flex-col items-center shrink-0 pt-2 w-full">
-                          <div className="grid grid-cols-3 gap-x-8 gap-y-6 w-full px-6">
-                            {[
-                              { id: "starstruck", x: 3 }, { id: "pull-shark", x: 2 },
-                              { id: "arctic-code-vault-contributor", x: 1 }, { id: "pair-extraordinaire", x: 1 },
-                              { id: "quickdraw", x: 1 }, { id: "yolo", x: 1 }
-                            ].map((badge, i) => (
-                              <motion.div key={i} whileHover={{ scale: 1.3, rotate: -10 }} className="relative flex justify-center w-full">
-                                <img src={`https://github.githubassets.com/images/modules/profile/achievements/${badge.id}-default.png`} alt={badge.id} className="w-16 h-16" />
-                              </motion.div>
-                            ))}
-                          </div>
-                        </div>
 
                         {/* Stack Mastery (no title) */}
                         <div className="flex flex-col gap-4 shrink-0 pb-4">
@@ -538,8 +478,6 @@ export const GitHubShowcase = () => {
                             </div>
                             <p className="text-[10px] leading-relaxed opacity-50 line-clamp-2">{repo.desc}</p>
                             <div className="flex items-center gap-4 text-[9px] font-bold opacity-40">
-                              <span className="flex items-center gap-1"><Star size={10} />{repo.stars}</span>
-                              <span className="flex items-center gap-1"><GitFork size={10} />{repo.forks}</span>
                               <span>{repo.lang}</span>
                             </div>
                           </Link>

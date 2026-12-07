@@ -11,7 +11,6 @@ import { cn } from '@/lib/utils';
 
 import CardNav from '@/components/ui/CardNav';
 import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
-import { usePreloadState } from '@/components/ui/arc-preloader-hero';
 
 function Clock() {
     const [time, setTime] = useState<string>('');
@@ -20,11 +19,11 @@ function Clock() {
     useEffect(() => {
         setMounted(true);
         const updateTime = () => {
-            const now = new Date();
-            const h = String(now.getHours()).padStart(2, '0');
-            const m = String(now.getMinutes()).padStart(2, '0');
-            const s = String(now.getSeconds()).padStart(2, '0');
-            setTime(`${h}:${m}:${s}`);
+            setTime(new Intl.DateTimeFormat('en-GB', {
+                timeZone: 'Asia/Colombo',
+                hour: '2-digit', minute: '2-digit', second: '2-digit',
+                hour12: false,
+            }).format(new Date()));
         };
 
         updateTime();
@@ -71,17 +70,11 @@ export function Navbar() {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [lastScrollY, setLastScrollY] = useState(0);
     const [mounted, setMounted] = useState(false);
-    const [currentLocale, setCurrentLocale] = useState('en');
     
-    // Consume preload state directly from context
-    const { isPreloading: isPreloadActive } = usePreloadState();
-
     const isDark = resolvedTheme === 'dark';
 
     useEffect(() => {
         setMounted(true);
-        const locale = document.cookie.split('; ').find(row => row.startsWith('locale='))?.split('=')[1] || 'en';
-        setCurrentLocale(locale);
     }, []);
 
     // Lock body scroll when menu is open
@@ -99,6 +92,8 @@ export function Navbar() {
     // Close menu on route change
     useEffect(() => {
         setIsMenuOpen(false);
+        setIsVisible(true);
+        setLastScrollY(0);
     }, [pathname]);
 
     useMotionValueEvent(scrollY, 'change', (latest) => {
@@ -119,13 +114,6 @@ export function Navbar() {
     const toggleMenu = useCallback(() => {
         setIsMenuOpen((prev) => !prev);
     }, []);
-
-    const toggleLocale = useCallback(() => {
-        const newLocale = currentLocale === 'en' ? 'id' : 'en';
-        document.cookie = `locale=${newLocale};path=/;max-age=31536000`;
-        setCurrentLocale(newLocale);
-        window.location.reload();
-    }, [currentLocale]);
 
     const closeMenu = useCallback(() => {
         setIsMenuOpen(false);
@@ -155,7 +143,7 @@ export function Navbar() {
             <motion.nav
                 variants={navVariants}
                 initial="hidden"
-                animate={!isPreloadActive && (isVisible || isMenuOpen) ? 'visible' : 'hidden'}
+                animate={isVisible || isMenuOpen ? 'visible' : 'hidden'}
                 transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
                 className="fixed top-0 left-0 right-0 z-[100]"
             >
@@ -206,26 +194,10 @@ export function Navbar() {
 
                         {/* Controls */}
                         <div className="flex items-center gap-2 md:gap-3">
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                className="p-2 md:p-2.5 rounded-full bg-muted/80 hover:bg-muted transition-colors"
-                                aria-label="Focus mode"
-                            >
-                                <Link href="https://arfazrllworkspace.vercel.app/" target="_blank" rel="noopener noreferrer">
-                                    <Focus className="w-4 h-4" />
-                                </Link>
-                            </motion.button>
+                            <Link href="/projects" className="p-2 md:p-2.5 rounded-full bg-muted/80 hover:bg-muted transition-transform hover:scale-105 active:scale-95" aria-label="Projects">
+                                <Focus className="w-4 h-4" />
+                            </Link>
 
-                            <motion.button
-                                whileHover={{ scale: 1.05 }}
-                                whileTap={{ scale: 0.95 }}
-                                onClick={toggleLocale}
-                                className="p-2 md:p-2.5 rounded-full bg-muted/80 hover:bg-muted transition-colors"
-                                aria-label="Toggle language"
-                            >
-                                <Globe className="w-4 h-4" />
-                            </motion.button>
 
                             {mounted && (
                                 <AnimatedThemeToggler />
@@ -323,12 +295,6 @@ export function Navbar() {
                                     transition={{ delay: 0.5 }}
                                     className="flex items-center gap-4 mt-12"
                                 >
-                                    <button
-                                        onClick={toggleLocale}
-                                        className="px-6 py-3 rounded-full glass-card text-sm font-medium hover:bg-muted/50 transition-colors"
-                                    >
-                                        {currentLocale === 'en' ? 'English' : 'Indonesia'}
-                                    </button>
                                     {mounted && (
                                         <AnimatedThemeToggler
                                             className="px-6 py-6 glass-card text-sm font-medium hover:bg-muted/50 flex items-center gap-2"

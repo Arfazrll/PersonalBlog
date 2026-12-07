@@ -1,7 +1,7 @@
 
 'use client';
 
-import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useMotionTemplate } from 'framer-motion';
+import { motion, useScroll, useTransform, AnimatePresence, useMotionValue, useMotionTemplate } from 'motion/react';
 import { useRef, useState, useEffect } from 'react';
 import {
   TrendUp, ArrowUpRight, Check, CircleNotch, Sparkle, Hash,
@@ -14,7 +14,7 @@ import { AnimatedFolder } from '@/components/ui/3d-folder';
 import { cn } from '@/lib/utils';
 import { useTranslations } from 'next-intl';
 import { useTheme } from 'next-themes';
-import { getAllGalleryImages } from '@/app/actions/getGalleryImages';
+import { galleryImages } from '@/lib/portfolio-images';
 
 /* ──────────────────────────────────────────────────────
    Helper to map Categories/Tags to Icons
@@ -569,8 +569,8 @@ export const BentoHero = ({ isLowPowerMode }: { isLowPowerMode?: boolean }) => {
   const [randomGalleryImages, setRandomGalleryImages] = useState<string[]>([]);
 
   useEffect(() => {
-    const fetchImages = async () => {
-      const images = await getAllGalleryImages();
+    const fetchImages = () => {
+      const images = galleryImages;
       if (images && images.length > 0) {
         const shuffled = [...images].sort(() => 0.5 - Math.random());
         setRandomGalleryImages(shuffled.slice(0, 5).map(img => img.src));

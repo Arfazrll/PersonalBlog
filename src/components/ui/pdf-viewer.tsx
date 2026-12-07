@@ -38,11 +38,7 @@ import { Document, Page, pdfjs, Thumbnail } from "react-pdf";
 import 'react-pdf/dist/Page/TextLayer.css';
 import 'react-pdf/dist/Page/AnnotationLayer.css';
 
-// We'll use a reliable CDN link for pdfjs worker that matches the installed version.
-// Using unpkg directly may have issues if the version is not strictly matched.
-// However, the provided code uses `pdfjs.version`.
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/legacy/build/pdf.worker.min.mjs`;
-// To ensure it works even without legacy worker if not needed, we'll keep the legacy one as it has better compatibility.
+pdfjs.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).toString();
 
 const ZOOM_OPTIONS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 4, 8];
 
@@ -50,7 +46,7 @@ function highlightPattern(text: string, pattern: string, itemIndex: number) {
   if (!pattern) return text;
   // Basic highlight function
   return text.replace(
-    new RegExp(`(${pattern})`, "gi"),
+    new RegExp(`(${pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, "gi"),
     (value: string) => `<mark id="search-result-${itemIndex}">${value}</mark>`
   );
 }
@@ -58,7 +54,7 @@ function highlightPattern(text: string, pattern: string, itemIndex: number) {
 function Component({ url }: { url: string }) {
   const [numPages, setNumPages] = useState<number | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
-  const [zoom, setZoom] = useState(1);
+  const [zoom, setZoom] = useState(() => typeof window !== 'undefined' && window.innerWidth < 640 ? 0.5 : 1);
   const [rotation, setRotation] = useState(0);
   const viewportRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -163,7 +159,7 @@ function Component({ url }: { url: string }) {
           </SidebarContent>
         </Sidebar>
         <div className="flex flex-col w-full flex-1 min-w-0 min-h-0 bg-muted/10 h-full overflow-hidden">
-            <div className="flex p-3 border-b border-border bg-background/50 backdrop-blur-md justify-between items-center z-10 shrink-0">
+            <div className="flex p-3 border-b border-border bg-background/50 backdrop-blur-md justify-between items-center gap-3 overflow-x-auto z-10 shrink-0">
               <div className="flex flex-row gap-3 items-center">
                 <SidebarTrigger className="hover:bg-muted" />
                 <div className="text-sm font-medium text-foreground bg-muted px-3 py-1.5 rounded-md">

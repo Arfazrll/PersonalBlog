@@ -18,6 +18,7 @@ import {
 import { cn } from "@/lib/utils";
 import { portfolioData } from "@/data/portfolio";
 import { useTranslations, useLocale } from "next-intl";
+import { MAX_CHAT_MESSAGE_LENGTH, prepareChatMessages, safeChatHref, type ChatProvider } from "@/lib/chat";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 interface Message {
@@ -26,6 +27,7 @@ interface Message {
     content: string;
     timestamp: Date;
     error?: boolean;
+    provider?: ChatProvider;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -145,10 +147,12 @@ function inlineFormat(text: string): React.ReactNode {
         }
         const linkMatch = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
         if (linkMatch) {
+            const href = safeChatHref(linkMatch[2]);
+            if (!href) return <span key={idx}>{linkMatch[1]}</span>;
             return (
                 <a
                     key={idx}
-                    href={linkMatch[2]}
+                    href={href}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="underline underline-offset-2 hover:opacity-80"
@@ -199,6 +203,9 @@ const MessageBubble = React.memo(function MessageBubble({
 
             {/* Content */}
             <div className={cn("flex flex-col gap-1 max-w-[82%]", isUser ? "items-end" : "items-start")}>
+                {message.provider === "portfolio" && (
+                    <span className="px-1 text-xs text-muted-foreground">{t("basicAnswer")}</span>
+                )}
                 <div
                     className={cn(
                         "px-3.5 py-2.5 rounded-2xl break-words",
@@ -281,7 +288,8 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                 const saved = sessionStorage.getItem("portfolio-chat-messages");
                 if (saved) {
                     const parsed = JSON.parse(saved);
-                    return parsed.map((m: any) => ({
+                    if (!Array.isArray(parsed) || !parsed.length || !parsed.every(m => m && typeof m.id === "string" && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && Number.isFinite(new Date(m.timestamp).getTime()))) throw new Error("Invalid saved chat");
+                    return parsed.map((m: Message) => ({
                         ...m,
                         timestamp: new Date(m.timestamp)
                     }));
@@ -302,19 +310,32 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
 
     useEffect(() => {
         if (messages.length > 0) {
-            sessionStorage.setItem("portfolio-chat-messages", JSON.stringify(messages));
+            try {
+                sessionStorage.setItem("portfolio-chat-messages", JSON.stringify(messages));
+            } catch {
+                // Private browsing and full storage must not prevent chatting.
+            }
         }
     }, [messages]);
     const [input, setInput] = useState("");
     const [isLoading, setIsLoading] = useState(false);
     const [showScrollBtn, setShowScrollBtn] = useState(false);
-    const [lastUserMessage, setLastUserMessage] = useState<string | null>(null);
+    const [basicMode, setBasicMode] = useState(false);
     const [isExpanded, setIsExpanded] = useState(false);
 
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const inputRef = useRef<HTMLTextAreaElement>(null);
     const abortControllerRef = useRef<AbortController | null>(null);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch("/api/chat", { signal: controller.signal })
+            .then(res => res.ok ? res.json() : null)
+            .then(data => { if (!controller.signal.aborted && data) setBasicMode(data.mode === "basic"); })
+            .catch(() => {});
+        return () => controller.abort();
+    }, []);
 
     // Auto-scroll to bottom
     const scrollToBottom = useCallback((smooth = true) => {
@@ -349,11 +370,10 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
     }, []);
 
     const sendMessage = useCallback(
-        async (text: string) => {
+        async (text: string, retry = false) => {
             const trimmed = text.trim();
-            if (!trimmed || isLoading) return;
+            if (!trimmed || trimmed.length > MAX_CHAT_MESSAGE_LENGTH || abortControllerRef.current) return;
 
-            setLastUserMessage(trimmed);
             setInput("");
 
             const userMsg: Message = {
@@ -363,23 +383,21 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                 timestamp: new Date(),
             };
 
-            setMessages((prev) => [...prev, userMsg]);
+            const history = retry ? messages.slice(0, -1) : [...messages, userMsg];
+            setMessages(history);
             setIsLoading(true);
 
-            // Build messages array for API (exclude error messages)
-            const apiMessages = [...messages, userMsg]
-                .filter((m) => !m.error)
-                .map(({ role, content }) => ({ role, content }));
+            const apiMessages = prepareChatMessages(history);
 
-            abortControllerRef.current?.abort();
-            abortControllerRef.current = new AbortController();
+            const controller = new AbortController();
+            abortControllerRef.current = controller;
 
             try {
                 const res = await fetch("/api/chat", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({ messages: apiMessages, locale }),
-                    signal: abortControllerRef.current.signal,
+                    signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
                 });
 
                 if (!res.ok) {
@@ -399,6 +417,8 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                 if (!reply || typeof reply !== "string") {
                     throw new Error(t("invalidResponse"));
                 }
+                if (controller.signal.aborted) return;
+                setBasicMode(data.provider === "portfolio");
 
                 setMessages((prev) => [
                     ...prev,
@@ -406,14 +426,16 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                         id: generateId(),
                         role: "assistant",
                         content: reply,
+                        provider: data.provider,
                         timestamp: new Date(),
                     },
                 ]);
             } catch (err: unknown) {
-                if (err instanceof Error && err.name === "AbortError") return;
+                if (controller.signal.aborted) return;
 
                 const errorMsg =
-                    err instanceof Error
+                    err instanceof Error && err.name === "TimeoutError"
+                        ? t("timeout") : err instanceof Error
                         ? err.message
                         : t("unknownError");
 
@@ -428,22 +450,17 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                     },
                 ]);
             } finally {
-                setIsLoading(false);
+                if (abortControllerRef.current === controller) abortControllerRef.current = null;
+                if (!controller.signal.aborted) setIsLoading(false);
             }
         },
-        [messages, isLoading]
+        [messages, locale, t]
     );
 
     const handleRetry = useCallback(() => {
-        if (!lastUserMessage) return;
-        // Remove last error message
-        setMessages((prev) => {
-            const last = prev[prev.length - 1];
-            if (last?.error) return prev.slice(0, -1);
-            return prev;
-        });
-        sendMessage(lastUserMessage);
-    }, [lastUserMessage, sendMessage]);
+        const lastUser = messages.findLast(message => message.role === "user");
+        if (lastUser && messages.at(-1)?.error) sendMessage(lastUser.content, true);
+    }, [messages, sendMessage]);
 
     const handleKeyDown = useCallback(
         (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -503,12 +520,11 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                             <div className="w-8 h-8 rounded-full bg-primary/15 border border-primary/25 flex items-center justify-center">
                                 <Bot className="w-4 h-4 text-primary" />
                             </div>
-                            <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-background" />
                         </div>
                         <div>
                             <p className="text-sm font-semibold leading-none">{t("title")}</p>
                             <p className="text-[11px] text-foreground/50 mt-0.5">
-                                {t("subtitle")}
+                                {basicMode ? t("basicMode") : t("subtitle")}
                             </p>
                         </div>
                     </div>
@@ -611,6 +627,8 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                             disabled={isLoading}
                             placeholder={t("placeholder")}
                             rows={1}
+                            maxLength={MAX_CHAT_MESSAGE_LENGTH}
+                            aria-label={t("placeholder")}
                             className={cn(
                                 "flex-1 resize-none rounded-xl px-3.5 py-2.5 text-sm",
                                 "bg-foreground/5 border border-foreground/10",
@@ -623,6 +641,7 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                         />
                         <button
                             onClick={() => sendMessage(input)}
+                            aria-label={t("send")}
                             disabled={isLoading || !input.trim()}
                             className={cn(
                                 "flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center",
@@ -631,7 +650,6 @@ function ChatWindow({ onClose, origin }: { onClose: () => void, origin?: { x: nu
                                 "disabled:opacity-40 disabled:cursor-not-allowed disabled:active:scale-100",
                                 "hover:opacity-90"
                             )}
-                            aria-label="Send message"
                         >
                             {isLoading ? (
                                 <Loader2 className="w-4 h-4 animate-spin" />

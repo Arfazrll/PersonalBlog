@@ -5,19 +5,9 @@ import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
+import { portfolioData } from '@/data/portfolio';
 
-const certificates = [
-  "/certificate/Data Analytics on Google Cloud.webp",
-  "/certificate/Deep Learning Beginner.webp",
-  "/certificate/Docker, Kubernetes dan DevOps.webp",
-  "/certificate/Fullstack Programming Untuk Pemula.webp",
-  "/certificate/Introduction to Generative AI.webp",
-  "/certificate/Machine Learning Foundations.webp",
-  "/certificate/Mastering Smart Contract.webp",
-  "/certificate/Started with Databases.webp",
-  "/certificate/Supervised Machine Learning Regression and Classification.webp",
-  "/certificate/elevAIte with Dicoding Program 2025.webp",
-];
+const certificates = portfolioData.achievements.filter(item => item.category === 'certification');
 
 function ScrambleButton({ href }: { href: string }) {
   const [displayText, setDisplayText] = useState("View All Achievements");
@@ -68,7 +58,7 @@ function ScrambleButton({ href }: { href: string }) {
 }
 
 type ColumnProps = {
-  images: string[];
+  images: typeof certificates;
   y: MotionValue<number>;
 };
 
@@ -78,16 +68,12 @@ const Column = ({ images, y }: ColumnProps) => {
       className="relative -top-[45%] flex h-full w-1/3 min-w-[250px] flex-col gap-4 md:gap-6 first:top-[-45%] [&:nth-child(2)]:top-[-95%] [&:nth-child(3)]:top-[-65%] will-change-transform"
       style={{ y, translateZ: 0 }}
     >
-      {images.map((src, i) => (
-        <div key={i} className="relative w-full overflow-hidden rounded-none bg-zinc-100 dark:bg-zinc-900 ring-1 ring-black/5 dark:ring-white/10" style={{ paddingTop: '75%' }}>
-          <Image
-            src={src}
-            alt={`Certificate ${i}`}
-            fill
-            sizes="(max-width: 1024px) 50vw, 33vw"
-            className="pointer-events-none object-cover"
-          />
-        </div>
+      {images.map((certificate, i) => (
+        <Link key={`${certificate.id}-${i}`} href={certificate.credentialUrl || certificate.image || '/achievements'} target={certificate.credentialUrl || certificate.image ? '_blank' : undefined} className="relative flex aspect-[4/3] w-full flex-col justify-between overflow-hidden border border-black/5 bg-zinc-100 p-5 text-zinc-900 transition-transform hover:scale-[1.02] dark:border-white/10 dark:bg-zinc-900 dark:text-white md:p-8">
+          <div className="flex items-center justify-between border-b border-current/15 pb-4"><span className="text-[10px] font-bold uppercase tracking-[0.25em]">Certificate</span><span className="text-xs">↗</span></div>
+          <div><p className="mb-3 text-xs uppercase tracking-widest text-primary">{certificate.issuer}</p><h4 className="text-xl font-black leading-tight tracking-tight md:text-3xl">{certificate.title}</h4></div>
+          <p className="text-xs text-muted-foreground">{certificate.date ? new Date(certificate.date).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }) : 'View achievement'}</p>
+        </Link>
       ))}
     </motion.div>
   );
@@ -130,7 +116,7 @@ export function CertificateShowcase() {
   }, []);
 
   return (
-    <section className="relative w-full bg-background overflow-hidden pb-32">
+    <section id="achievements" className="relative w-full scroll-mt-28 bg-background overflow-hidden pb-32">
       {/* Intro Text Section */}
       <div className="container mx-auto px-4 md:px-12 lg:px-24 relative z-10 max-w-[1750px] mb-20 pt-20">
         <motion.div 
@@ -167,9 +153,9 @@ export function CertificateShowcase() {
           className="relative box-border flex h-[100vh] md:h-[130vh] gap-4 md:gap-6 overflow-hidden rounded-none"
         >
           {/* Fill each column with more images so they don't run out during the scroll */}
-          <Column images={[certificates[0], certificates[1], certificates[2], certificates[3], certificates[4], certificates[5]]} y={y} />
-          <Column images={[certificates[5], certificates[6], certificates[7], certificates[8], certificates[9], certificates[0]]} y={y2} />
-          <Column images={[certificates[9], certificates[8], certificates[7], certificates[6], certificates[5], certificates[4]]} y={y3} />
+          <Column images={[...certificates, ...certificates]} y={y} />
+          <Column images={[...certificates.slice(2), ...certificates.slice(0, 2), ...certificates]} y={y2} />
+          <Column images={[...certificates.slice(4), ...certificates.slice(0, 4), ...certificates]} y={y3} />
         </div>
       </div>
       

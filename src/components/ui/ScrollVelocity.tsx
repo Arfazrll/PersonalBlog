@@ -9,6 +9,7 @@ import {
     useSpring,
     useTransform,
     useVelocity,
+    type MotionStyle,
 } from "framer-motion";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +30,7 @@ interface VelocityTextProps {
     parallaxClassName?: string;
     scrollerClassName?: string;
     parallaxStyle?: React.CSSProperties;
-    scrollerStyle?: React.CSSProperties;
+    scrollerStyle?: MotionStyle;
 }
 
 interface ScrollVelocityProps {
@@ -44,7 +45,7 @@ interface ScrollVelocityProps {
     parallaxClassName?: string;
     scrollerClassName?: string;
     parallaxStyle?: React.CSSProperties;
-    scrollerStyle?: React.CSSProperties;
+    scrollerStyle?: MotionStyle;
     isLowPowerMode?: boolean;
 }
 

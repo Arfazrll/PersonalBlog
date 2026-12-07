@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 const techStackItems = [
     // 5 AI & Data
-    ...portfolioData.techStack.filter(s => s.name === 'TensorFlow' || s.name === 'PyTorch' || s.name === 'LangChain' || s.name === 'Scikit-learn' || s.name === 'OpenCV'),
+    ...portfolioData.techStack.filter(s => s.name === 'TensorFlow' || s.name === 'LangGraph' || s.name === 'LangChain' || s.name === 'FastAPI' || s.name === 'OpenCV'),
     // 5 Software Engineering
     ...portfolioData.techStack.filter(s => s.name === 'TypeScript' || s.name === 'Next.js' || s.name === 'Python' || s.name === 'Node.js' || s.name === 'React')
 ].slice(0, 10);

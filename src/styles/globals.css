@@ -1,9 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@100..900&family=JetBrains+Mono:wght@100..800&family=Playfair+Display:wght@400..900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    --font-inter: Inter, 'Segoe UI';
+    --font-jetbrains: 'JetBrains Mono', Consolas;
+    --font-playfair: 'Playfair Display', Georgia;
+    --font-signature: 'Alex Brush', 'Brush Script MT';
     /* Light Mode - White dominant with black/gray accents */
     --background: 0 0% 100%;
     --foreground: 0 0% 9%;
@@ -87,6 +93,26 @@
 }
 
 @layer components {
+  .hero-portrait {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(100%, 57svh, 38.5rem);
+    aspect-ratio: 1800 / 2337;
+    mask: url('/krishanth/hero-mask.svg') center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+
+  @media (min-width: 768px) {
+    .hero-portrait {
+      left: auto;
+      right: 6%;
+      transform: none;
+      width: min(46%, 57svh, 38.5rem);
+    }
+  }
+
   /* Light mode glass */
   .glass {
     @apply backdrop-blur-2xl;
@@ -530,22 +556,21 @@ html, body, * {
   }
 }
 
-@theme inline {
-  @keyframes marquee-left {
+@keyframes marquee-left {
   from {
     transform: translateX(0);
-    }
-  to {
-    transform: translateX(calc(-100% - var(--gap)));
-    }
   }
-  @keyframes marquee-right {
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+  }
+}
+
+@keyframes marquee-right {
   from {
     transform: translateX(calc(-100% - var(--gap)));
-    }
+  }
   to {
     transform: translateX(0);
-    }
   }
 }
 

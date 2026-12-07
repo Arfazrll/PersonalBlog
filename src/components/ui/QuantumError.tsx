@@ -53,18 +53,20 @@ export function QuantumError({ type = '404', reset }: QuantumErrorProps) {
         ? "The page you're looking for is missing."
         : "An internal technical error has occurred.";
 
-    const formattedDate = currentTime.toLocaleDateString('id-ID', {
+    const formattedDate = currentTime.toLocaleDateString('en-US', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
+        timeZone: 'Asia/Colombo'
     }).toUpperCase();
 
-    const formattedTime = currentTime.toLocaleTimeString('id-ID', {
+    const formattedTime = currentTime.toLocaleTimeString('en-US', {
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: false
+        hour12: false,
+        timeZone: 'Asia/Colombo'
     });
 
     return (
@@ -157,7 +159,7 @@ export function QuantumError({ type = '404', reset }: QuantumErrorProps) {
             <div className="absolute bottom-12 left-12 z-20 hidden md:block">
                 <div className="flex flex-col font-mono text-left select-none">
                     <div className="flex items-center gap-2 text-primary font-black text-[11px] tracking-[0.2em] uppercase mb-1 opacity-80">
-                        <span>JAKARTA, INDONESIA</span>
+                        <span>MALABE, SRI LANKA</span>
                     </div>
                     <div className="text-[10px] font-black uppercase tracking-[0.1em] text-foreground/40 mb-2">
                         {formattedDate}

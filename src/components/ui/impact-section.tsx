@@ -22,7 +22,7 @@ export default function ImpactSection() {
   const yDesc = useTransform(scrollYProgress, [0, 1], [200, -50]);
   const yCards = useTransform(scrollYProgress, [0, 1], [150, -50]);
 
-  const latestBlogs = portfolioData.blogs.slice(0, 5);
+  const latestBlogs = portfolioData.projects.slice(0, 5);
 
   const styles = [
     { bg: "bg-[#D1FF4D]", text: "text-[#111111]" },
@@ -36,13 +36,13 @@ export default function ImpactSection() {
     id: blog.id,
     metric: `0${idx + 1}`,
     title: blog.title,
-    description: blog.excerpt,
-    image: blog.image,
+    description: blog.description,
+    image: blog.image || '/krishanth/hero-optimized.jpg',
     bg: styles[idx].bg,
     text: styles[idx].text,
     isFeature: idx === 0,
     slug: blog.slug,
-    category: blog.category
+    category: blog.category || 'Project'
   }));
 
   return (
@@ -101,7 +101,7 @@ export default function ImpactSection() {
                         <p className="mt-3 text-[13px] sm:text-[14px] leading-[1.6] opacity-90 line-clamp-3">
                           {card.description}
                         </p>
-                        <Link href={`/blog/${card.slug}`}>
+                        <Link href={`/projects/${card.slug}`}>
                           <button
                             type="button"
                             className="mt-4 inline-flex items-center gap-2 text-[11px] tracking-[1.4px] uppercase font-bold hover:underline"

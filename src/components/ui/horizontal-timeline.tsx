@@ -95,7 +95,7 @@ export const HorizontalTimeline = ({ data }: { data: TimelineEntry[] }) => {
       style={{ height: "400vh" }} // Tall container for scrolling
     >
       {/* Header/Title area - Now outside the sticky container so it scrolls away normally */}
-      <div className="absolute top-12 md:top-24 left-0 px-4 md:px-8 lg:px-10 z-20 w-full max-w-7xl mx-auto">
+      <div id="professional-journey" className="absolute top-12 md:top-24 left-0 px-4 md:px-8 lg:px-10 z-20 w-full max-w-7xl mx-auto scroll-mt-28">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}

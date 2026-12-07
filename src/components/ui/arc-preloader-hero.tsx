@@ -37,8 +37,8 @@ export interface ArcRevealHeroProps {
 
 export function ArcRevealHero({
   greetings,
-  greetingHold = 800,
-  revealDuration = 800,
+  greetingHold = 150,
+  revealDuration = 250,
   className,
   introClassName,
   greetingClassName,
@@ -146,6 +146,10 @@ export function ArcRevealHero({
         document.body.style.overflow = '';
         document.documentElement.style.overflow = '';
         if (lenis) lenis.start();
+        const frame = requestAnimationFrame(() => {
+            document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+        });
+        return () => cancelAnimationFrame(frame);
     }
     return () => {
         document.body.style.overflow = '';
